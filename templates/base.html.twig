@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Welcome!{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        
+        <style>
+            :root {
+                --bg-color: #0b0f19;
+                --surface-color: rgba(22, 27, 38, 0.75);
+                --surface-border: rgba(255, 255, 255, 0.08);
+                --card-hover-border: rgba(99, 102, 241, 0.45);
+                --accent: #6366f1;
+                --accent-hover: #4f46e5;
+                --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+                --text-main: #f9fafb;
+                --text-muted: #94a3b8;
+                --danger-bg: rgba(239, 68, 68, 0.15);
+                --danger-border: rgba(239, 68, 68, 0.35);
+                --danger-text: #fca5a5;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: "Plus Jakarta Sans", sans-serif;
+                background: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, var(--bg-color) 70%);
+                background-attachment: fixed;
+                color: var(--text-main);
+                min-height: 100vh;
+                line-height: 1.6;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* --- Navbar Styling --- */
+            .app-navbar {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                background: rgba(11, 15, 25, 0.82);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border-bottom: 1px solid var(--surface-border);
+            }
+
+            .nav-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0.9rem 1.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1.5rem;
+            }
+
+            .nav-brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.65rem;
+                text-decoration: none;
+                font-weight: 800;
+                font-size: 1.25rem;
+                letter-spacing: -0.02em;
+                color: #ffffff;
+                transition: transform 0.2s ease;
+            }
+
+            .nav-brand:hover {
+                transform: scale(1.03);
+            }
+
+            .nav-brand-icon {
+                font-size: 1.4rem;
+                display: flex;
+                align-items: center;
+                filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+            }
+
+            .nav-brand-text {
+                background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .nav-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                color: var(--text-muted);
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 0.92rem;
+                padding: 0.5rem 0.9rem;
+                border-radius: 10px;
+                transition: all 0.2s ease;
+            }
+
+            .nav-link:hover {
+                color: #ffffff;
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+            .nav-link.active {
+                color: #c7d2fe;
+                background: rgba(99, 102, 241, 0.15);
+                border: 1px solid rgba(99, 102, 241, 0.3);
+            }
+
+            .nav-auth {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .user-profile-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid var(--surface-border);
+                border-radius: 9999px;
+            }
+
+            .user-avatar {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: var(--accent-gradient);
+                color: #ffffff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+                font-size: 0.8rem;
+                box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+            }
+
+            .user-identifier {
+                font-size: 0.88rem;
+                font-weight: 600;
+                color: #e2e8f0;
+                max-width: 140px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .btn-nav {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 0.88rem;
+                padding: 0.5rem 1rem;
+                border-radius: 10px;
+                transition: all 0.25s ease;
+            }
+
+            .btn-nav-login {
+                background: var(--accent-gradient);
+                color: #ffffff;
+                box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+            }
+
+            .btn-nav-login:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+            }
+
+            .btn-nav-logout {
+                background: rgba(239, 68, 68, 0.1);
+                color: #fca5a5;
+                border: 1px solid rgba(239, 68, 68, 0.25);
+            }
+
+            .btn-nav-logout:hover {
+                background: rgba(239, 68, 68, 0.2);
+                color: #fff;
+                transform: translateY(-2px);
+            }
+
+            main.app-main {
+                flex: 1;
+            }
+        </style>
+
+        {% block stylesheets %}
+        {% endblock %}
+
+        {% block javascripts %}
+        {% endblock %}
+
+        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% if frankenphp_hot_reload %}
+            <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+            <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+            <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+    </head>
+    <body>
+        {% include '_navbar.html.twig' %}
+        <main class="app-main">
+            {% block body %}{% endblock %}
+        </main>
+    </body>
+</html>
