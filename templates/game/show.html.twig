@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ game.title }} - Détails & Succès</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --surface-color: rgba(22, 27, 34, 0.85);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --badge-bg: rgba(99, 102, 241, 0.15);
+            --badge-border: rgba(99, 102, 241, 0.3);
+            --card-achievement-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg-color) 45%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            transition: all 0.25s ease;
+        }
+
+        .back-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(-4px);
+        }
+
+        /* Hero banner for the game */
+        .game-hero {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2.5rem;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .game-hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .game-hero-poster {
+                margin: 0 auto;
+            }
+        }
+
+        .game-hero-poster {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            max-width: 280px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #1f2937;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-hero-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .game-hero-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .game-badges {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.35rem 0.8rem;
+            border-radius: 9999px;
+            background: var(--badge-bg);
+            border: 1px solid var(--badge-border);
+            color: #c7d2fe;
+        }
+
+        .badge-date {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        .game-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .game-desc {
+            color: #d1d5db;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        /* Achievements Section */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .achievement-count-pill {
+            font-size: 0.85rem;
+            background: var(--accent-gradient);
+            padding: 0.2rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .achievement-card {
+            background: var(--card-achievement-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            backdrop-filter: blur(8px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .achievement-icon {
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.15) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 1.8rem;
+        }
+
+        .achievement-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .achievement-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .achievement-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .secret-badge {
+            font-size: 0.65rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .achievement-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .empty-achievements {
+            background: var(--surface-color);
+            border: 1px dashed var(--surface-border);
+            border-radius: 16px;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        .empty-achievements span {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ path('app_home') }}" class="back-link">
+            &larr; Retour à la liste des jeux
+        </a>
+
+        <div class="game-hero">
+            <div class="game-hero-poster">
+                {% if game.coverUrl %}
+                    <img src="{{ game.coverUrl }}" alt="{{ game.title }}">
+                {% else %}
+                    <span style="font-size: 3rem;">🎮</span>
+                {% endif %}
+            </div>
+
+            <div class="game-hero-content">
+                <div class="game-badges">
+                    {% if game.isDlc %}
+                        <span class="badge">DLC</span>
+                    {% else %}
+                        <span class="badge">Jeu de base</span>
+                    {% endif %}
+
+                    {% if game.releasedDate %}
+                        <span class="badge badge-date">Sortie : {{ game.releasedDate|date('d/m/Y') }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="game-title">{{ game.title }}</h1>
+                <p class="game-desc">{{ game.description }}</p>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">
+                🏆 Succès déblocables
+                <span class="achievement-count-pill">{{ game.achievements|length }}</span>
+            </h2>
+        </div>
+
+        <div class="achievements-grid">
+            {% for achievement in game.achievements %}
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        {% if achievement.iconUrl %}
+                            <img src="{{ achievement.iconUrl }}" alt="{{ achievement.title }}">
+                        {% else %}
+                            🏆
+                        {% endif %}
+                    </div>
+                    <div class="achievement-info">
+                        <div class="achievement-name">
+                            {{ achievement.title }}
+                            {% if achievement.isSecret %}
+                                <span class="secret-badge">Secret</span>
+                            {% endif %}
+                        </div>
+                        <p class="achievement-desc">
+                            {% if achievement.isSecret and achievement.description is empty %}
+                                <em>Succès masqué. Remplissez l'objectif secret pour le débloquer !</em>
+                            {% else %}
+                                {{ achievement.description }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-achievements">
+                    <span>🎯</span>
+                    <h3>Aucun succès répertorié</h3>
+                    <p>Ce jeu n'a pas encore de succès configurés.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
