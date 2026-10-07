@@ -1,47 +1,16 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bibliothèque de Jeux</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% extends 'base.html.twig' %}
+
+{% block title %}Bibliothèque de Jeux • Completd{% endblock %}
+
+{% block stylesheets %}
     <style>
-        :root {
-            --bg-color: #0b0f19;
-            --surface-color: rgba(22, 27, 38, 0.75);
-            --surface-border: rgba(255, 255, 255, 0.08);
-            --card-hover-border: rgba(99, 102, 241, 0.45);
-            --accent: #6366f1;
-            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            --text-main: #f9fafb;
-            --text-muted: #94a3b8;
-            --badge-bg: rgba(99, 102, 241, 0.15);
-            --badge-border: rgba(99, 102, 241, 0.3);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, var(--bg-color) 70%);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 3rem 1.5rem;
-            line-height: 1.6;
-        }
-
-        .container {
+        .games-container {
             max-width: 1200px;
             margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
         }
 
-        header {
+        header.games-header {
             margin-bottom: 2.5rem;
             text-align: center;
         }
@@ -78,6 +47,7 @@
             color: inherit;
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             position: relative;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         }
@@ -85,7 +55,9 @@
         .game-card:hover {
             transform: translateY(-8px);
             border-color: var(--card-hover-border);
-            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.22), 0 0 20px rgba(99, 102, 241, 0.1);
+            box-shadow:
+                0 20px 40px rgba(99, 102, 241, 0.22),
+                0 0 20px rgba(99, 102, 241, 0.1);
         }
 
         .game-card-image-wrap {
@@ -175,7 +147,9 @@
             gap: 0.35rem;
             color: #a5b4fc;
             font-weight: 600;
-            transition: color 0.2s ease, transform 0.2s ease;
+            transition:
+                color 0.2s ease,
+                transform 0.2s ease;
         }
 
         .game-card:hover .view-btn {
@@ -192,10 +166,11 @@
             border-radius: 20px;
         }
     </style>
-</head>
-<body>
-    <div class="container">
-        <header>
+{% endblock %}
+
+{% block body %}
+    <div class="games-container">
+        <header class="games-header">
             <h1 class="header-title">Bibliothèque de Jeux</h1>
             <p class="header-subtitle">Explorez les jeux et découvrez leurs succès</p>
         </header>
@@ -203,14 +178,14 @@
         {% if games is not empty %}
             <div class="games-grid">
                 {% for game in games %}
-                    <a href="{{ path('app_game_show', { id: game.id }) }}" class="game-card">
+                    <a href="{{ path('app_game_show', {id: game.id}) }}" class="game-card">
                         <div class="game-card-image-wrap">
                             {% if game.coverUrl %}
                                 <img src="{{ game.coverUrl }}" alt="{{ game.title }}" loading="lazy">
                             {% else %}
                                 <div class="game-placeholder-icon">🎮</div>
                             {% endif %}
-                            
+                        
                             {% if game.isDlc %}
                                 <span class="game-badge">DLC</span>
                             {% endif %}
@@ -223,7 +198,7 @@
                             <div class="game-card-footer">
                                 <span>
                                     {% if game.releasedDate %}
-                                        📅 {{ game.releasedDate|date('d/m/Y') }}
+                                        {{ game.releasedDate|date('d/m/Y') }}
                                     {% else %}
                                         Date inconnue
                                     {% endif %}
@@ -242,5 +217,4 @@
             </div>
         {% endif %}
     </div>
-</body>
-</html>
+{% endblock %}
