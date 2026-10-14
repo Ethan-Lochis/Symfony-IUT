@@ -16,28 +16,21 @@ class UserAchievementRepository extends ServiceEntityRepository
         parent::__construct($registry, UserAchievement::class);
     }
 
-    //    /**
-    //     * @return UserAchievement[] Returns an array of UserAchievement objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('u.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?UserAchievement
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    /**
+     * @return UserAchievement[]
+     */
+    public function findLatestForUser(\App\Entity\User $user, int $limit = 6): array
+    {
+        return $this->createQueryBuilder('ua')
+            ->join('ua.achievement', 'a')
+            ->addSelect('a')
+            ->join('a.game', 'g')
+            ->addSelect('g')
+            ->where('ua.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('ua.unlockedAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }
