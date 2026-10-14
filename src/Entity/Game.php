@@ -55,10 +55,17 @@ class Game
     #[ORM\OneToMany(targetEntity: Achievement::class, mappedBy: 'game', orphanRemoval: true)]
     private Collection $achievements;
 
+    /**
+     * @var Collection<int, UserGame>
+     */
+    #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'game')]
+    private Collection $userGames;
+
     public function __construct()
     {
         $this->games = new ArrayCollection();
         $this->achievements = new ArrayCollection();
+        $this->userGames = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -236,6 +243,36 @@ class Game
     public function __toString(): string
     {
         return $this->title ?? 'Jeu sans titre';
+    }
+
+    /**
+     * @return Collection<int, UserGame>
+     */
+    public function getUserGames(): Collection
+    {
+        return $this->userGames;
+    }
+
+    public function addUserGame(UserGame $userGame): static
+    {
+        if (!$this->userGames->contains($userGame)) {
+            $this->userGames->add($userGame);
+            $userGame->setGame($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserGame(UserGame $userGame): static
+    {
+        if ($this->userGames->removeElement($userGame)) {
+            // set the owning side to null (unless already changed)
+            if ($userGame->getGame() === $this) {
+                $userGame->setGame(null);
+            }
+        }
+
+        return $this;
     }
 }
 

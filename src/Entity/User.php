@@ -60,10 +60,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: UserAchievement::class, mappedBy: 'user')]
     private Collection $userAchievements;
 
+    /**
+     * @var Collection<int, UserGame>
+     */
+    #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'user')]
+    private Collection $userGames;
+
     public function __construct()
     {
         $this->games = new ArrayCollection();
         $this->userAchievements = new ArrayCollection();
+        $this->userGames = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -264,6 +271,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __toString(): string
     {
         return $this->username ?? $this->email ?? 'Utilisateur';
+    }
+
+    /**
+     * @return Collection<int, UserGame>
+     */
+    public function getUserGames(): Collection
+    {
+        return $this->userGames;
+    }
+
+    public function addUserGame(UserGame $userGame): static
+    {
+        if (!$this->userGames->contains($userGame)) {
+            $this->userGames->add($userGame);
+            $userGame->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserGame(UserGame $userGame): static
+    {
+        if ($this->userGames->removeElement($userGame)) {
+            // set the owning side to null (unless already changed)
+            if ($userGame->getUser() === $this) {
+                $userGame->setUser(null);
+            }
+        }
+
+        return $this;
     }
 }
 
