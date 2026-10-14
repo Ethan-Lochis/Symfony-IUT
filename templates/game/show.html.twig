@@ -157,6 +157,126 @@
             color: var(--text-muted);
         }
 
+        /* Section et boutons DLC (style sobre et moderne) */
+        .dlc-section-block {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .dlc-section-label {
+            font-size: 0.725rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .dlc-list-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .dlc-interactive-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.825rem;
+            font-weight: 500;
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .dlc-interactive-btn svg {
+            flex-shrink: 0;
+            color: #94a3b8;
+            transition: color 0.15s ease;
+        }
+
+        .dlc-interactive-btn .dlc-arrow {
+            display: inline-flex;
+            color: #64748b;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+
+        .dlc-interactive-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .dlc-interactive-btn:hover svg {
+            color: #e2e8f0;
+        }
+
+        .dlc-interactive-btn:hover .dlc-arrow {
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+
+        .dlc-interactive-btn:active {
+            transform: translateY(0);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Bouton retour jeu parent */
+        .parent-game-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.775rem;
+            font-weight: 500;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .parent-game-btn strong {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .parent-game-btn .parent-arrow {
+            display: inline-flex;
+            color: #64748b;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+
+        .parent-game-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .parent-game-btn:hover strong {
+            color: #ffffff;
+        }
+
+        .parent-game-btn:hover .parent-arrow {
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+
+        .parent-game-btn:active {
+            transform: translateY(0);
+        }
+
         .game-title {
             font-size: 2.5rem;
             font-weight: 800;
@@ -669,6 +789,16 @@
                 <div class="game-meta-pills">
                     {% if game.isDlc %}
                         <span class="pill-badge pill-badge-dlc">DLC / Extension</span>
+                        {% if game.parentGame %}
+                            <a href="{{ path('app_game_show', {id: game.parentGame.id}) }}" class="parent-game-btn" title="Voir le jeu de base">
+                                <span>Jeu de base : <strong>{{ game.parentGame.title }}</strong></span>
+                                <span class="parent-arrow">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"/>
+                                    </svg>
+                                </span>
+                            </a>
+                        {% endif %}
                     {% else %}
                         <span class="pill-badge">Jeu de base</span>
                     {% endif %}
@@ -688,6 +818,29 @@
 
                 <h1 class="game-title">{{ game.title }}</h1>
                 <p class="game-desc">{{ game.description }}</p>
+
+                {% if not game.isDlc and game.games|length > 0 %}
+                    <div class="dlc-section-block">
+                        <span class="dlc-section-label">Extensions & DLCs disponibles :</span>
+                        <div class="dlc-list-group">
+                            {% for dlc in game.games %}
+                                <a href="{{ path('app_game_show', {id: dlc.id}) }}" class="dlc-interactive-btn" title="Voir l'extension {{ dlc.title }}">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m21 16-9 5-9-5V8l9-5 9 5v8Z"/>
+                                        <path d="m3.27 6.96 8.73 4.88 8.73-4.88"/>
+                                        <path d="M12 22V11.84"/>
+                                    </svg>
+                                    <span>{{ dlc.title }}</span>
+                                    <span class="dlc-arrow">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="9 18 15 12 9 6"/>
+                                        </svg>
+                                    </span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
 
                 {% if app.user and totalAchievements > 0 %}
                     <div class="progress-card">
@@ -813,37 +966,37 @@
 
 {% block javascripts %}
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const container = document.getElementById('achievements-container');
-            const btnCard = document.getElementById('btn-view-card');
-            const btnList = document.getElementById('btn-view-list');
+        document.addEventListener("DOMContentLoaded", () => {
+            const container = document.getElementById("achievements-container");
+            const btnCard = document.getElementById("btn-view-card");
+            const btnList = document.getElementById("btn-view-list");
 
             if (!container || !btnCard || !btnList) return;
 
-            const STORAGE_KEY = 'compltd_achievement_view_mode';
+            const STORAGE_KEY = "compltd_achievement_view_mode";
 
             function setView(mode) {
-                if (mode === 'list') {
-                    container.classList.add('is-list-view');
-                    btnList.classList.add('active');
-                    btnCard.classList.remove('active');
-                    localStorage.setItem(STORAGE_KEY, 'list');
+                if (mode === "list") {
+                    container.classList.add("is-list-view");
+                    btnList.classList.add("active");
+                    btnCard.classList.remove("active");
+                    localStorage.setItem(STORAGE_KEY, "list");
                 } else {
-                    container.classList.remove('is-list-view');
-                    btnCard.classList.add('active');
-                    btnList.classList.remove('active');
-                    localStorage.setItem(STORAGE_KEY, 'card');
+                    container.classList.remove("is-list-view");
+                    btnCard.classList.add("active");
+                    btnList.classList.remove("active");
+                    localStorage.setItem(STORAGE_KEY, "card");
                 }
             }
 
             // Charger la préférence sauvegardée
             const savedView = localStorage.getItem(STORAGE_KEY);
-            if (savedView === 'list') {
-                setView('list');
+            if (savedView === "list") {
+                setView("list");
             }
 
-            btnCard.addEventListener('click', () => setView('card'));
-            btnList.addEventListener('click', () => setView('list'));
+            btnCard.addEventListener("click", () => setView("card"));
+            btnList.addEventListener("click", () => setView("list"));
         });
     </script>
 {% endblock %}
