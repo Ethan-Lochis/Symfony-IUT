@@ -44,6 +44,7 @@ class Achievement
     public function __construct()
     {
         $this->userAchievements = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
