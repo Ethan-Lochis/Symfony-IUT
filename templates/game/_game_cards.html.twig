@@ -1,0 +1,68 @@
+{% for game in games %}
+    {% set isInLibrary = userGamesByGameId[game.id] is defined %}
+    {% set userGame = isInLibrary ? userGamesByGameId[game.id] : null %}
+
+    <div class="game-card">
+        <div class="game-card-image-wrap">
+            {% if game.coverUrl %}
+                <img src="{{ game.coverUrl }}" alt="{{ game.title }}" loading="lazy">
+            {% else %}
+                <div class="game-placeholder-icon">🎮</div>
+            {% endif %}
+
+            <div class="game-badge-group">
+                {% if isInLibrary %}
+                    <span class="game-badge game-badge-in-library" title="Présent dans votre bibliothèque">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        Possédé
+                    </span>
+                {% endif %}
+
+                {% if game.isDlc %}
+                    <span class="game-badge">DLC</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="game-card-content">
+            <h2 class="game-card-title">{{ game.title }}</h2>
+            <p class="game-card-desc">{{ game.description }}</p>
+
+            <div class="game-card-actions">
+                {% if app.user %}
+                    {% if isInLibrary %}
+                        <div class="library-status-pill">
+                            <span>
+                                <span class="status-dot status-{{ userGame.status }}"></span>
+                                {% if userGame.status == 'backlog' %}À faire
+                                {% elseif userGame.status == 'in_progress' %}En cours
+                                {% elseif userGame.status == 'completed' %}Terminé
+                                {% elseif userGame.status == 'abandoned' %}Abandonné
+                                {% else %}{{ userGame.status }}{% endif %}
+                            </span>
+                            <span style="font-size: 0.75rem; color: #94a3b8;">Dans votre profil</span>
+                        </div>
+                    {% else %}
+                        <form action="{{ path('app_user_game_toggle', {id: game.id}) }}" method="POST">
+                            <button type="submit" class="btn-card-add">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span>Ajouter à ma bibliothèque</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+
+                <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn-card-view">
+                    <span>Consulter les détails & succès</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endfor %}

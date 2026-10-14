@@ -6,6 +6,8 @@ use App\Entity\Game;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+use Doctrine\ORM\Tools\Pagination\Paginator;
+
 /**
  * @extends ServiceEntityRepository<Game>
  */
@@ -17,10 +19,31 @@ class GameRepository extends ServiceEntityRepository
     }
 
     /**
+     * Paginated games query.
+     *
+     * @return Paginator<Game>
+     */
+    public function findPaginated(int $page = 1, int $limit = 12, ?string $search = null): Paginator
+    {
+        $page = max(1, $page);
+        $limit = max(1, $limit);
+
+        $qb = $this->createQueryBuilder('g')
+            ->orderBy('g.title', 'ASC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+
+        if (!empty($search)) {
+            $qb->andWhere('g.title LIKE :search')
+                ->setParameter('search', '%' . $search . '%');
+        }
+
+        return new Paginator($qb);
+    }
+
+    /**
      * @return Game[]
      */
-
-    // TODO Mettre une pagination --> 10 jeu par 10 ?
     public function fetchAll(): array
     {
         return $this->findAll();

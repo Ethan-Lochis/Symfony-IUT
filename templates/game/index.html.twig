@@ -341,6 +341,39 @@
             margin-bottom: 0.75rem;
             display: block;
         }
+
+        /* Infinite Scroll styles */
+        .scroll-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            padding: 3rem 1rem;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .scroll-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .scroll-end {
+            text-align: center;
+            padding: 3.5rem 1rem 1rem;
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
     </style>
 {% endblock %}
 
@@ -386,75 +419,17 @@
         </header>
 
         {% if games is not empty %}
-            <div class="games-grid">
-                {% for game in games %}
-                    {% set isInLibrary = userGamesByGameId[game.id] is defined %}
-                    {% set userGame = isInLibrary ? userGamesByGameId[game.id] : null %}
+            <div class="games-grid" id="games-container">
+                {% include 'game/_game_cards.html.twig' %}
+            </div>
 
-                    <div class="game-card">
-                        <div class="game-card-image-wrap">
-                            {% if game.coverUrl %}
-                                <img src="{{ game.coverUrl }}" alt="{{ game.title }}" loading="lazy">
-                            {% else %}
-                                <div class="game-placeholder-icon">🎮</div>
-                            {% endif %}
+            <div id="infinite-scroll-loader" class="scroll-loader" style="{% if not hasMore %}display: none;{% endif %}">
+                <div class="scroll-spinner"></div>
+                <span>Chargement des jeux suivants...</span>
+            </div>
 
-                            <div class="game-badge-group">
-                                {% if isInLibrary %}
-                                    <span class="game-badge game-badge-in-library" title="Présent dans votre bibliothèque">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                        Possédé
-                                    </span>
-                                {% endif %}
-
-                                {% if game.isDlc %}
-                                    <span class="game-badge">DLC</span>
-                                {% endif %}
-                            </div>
-                        </div>
-
-                        <div class="game-card-content">
-                            <h2 class="game-card-title">{{ game.title }}</h2>
-                            <p class="game-card-desc">{{ game.description }}</p>
-
-                            <div class="game-card-actions">
-                                {% if app.user %}
-                                    {% if isInLibrary %}
-                                        <div class="library-status-pill">
-                                            <span>
-                                                <span class="status-dot status-{{ userGame.status }}"></span>
-                                                {% if userGame.status == 'backlog' %}À faire
-                                                {% elseif userGame.status == 'in_progress' %}En cours
-                                                {% elseif userGame.status == 'completed' %}Terminé
-                                                {% elseif userGame.status == 'abandoned' %}Abandonné
-                                                {% else %}{{ userGame.status }}{% endif %}
-                                            </span>
-                                            <span style="font-size: 0.75rem; color: #94a3b8;">Dans votre profil</span>
-                                        </div>
-                                    {% else %}
-                                        <form action="{{ path('app_user_game_toggle', {id: game.id}) }}" method="POST">
-                                            <button type="submit" class="btn-card-add">
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                </svg>
-                                                <span>Ajouter à ma bibliothèque</span>
-                                            </button>
-                                        </form>
-                                    {% endif %}
-                                {% endif %}
-
-                                <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn-card-view">
-                                    <span>Consulter les détails & succès</span>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                        <polyline points="12 5 19 12 12 19"></polyline>
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
+            <div id="infinite-scroll-end" class="scroll-end" style="{% if hasMore %}display: none;{% endif %}">
+                <span>✨ Tous les jeux ont été chargés</span>
             </div>
         {% else %}
             <div class="empty-state">
@@ -469,4 +444,78 @@
             </div>
         {% endif %}
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentPage = {{ page }};
+            const totalPages = {{ totalPages }};
+            let hasMore = {{ hasMore ? 'true' : 'false' }};
+            let isLoading = false;
+
+            const gamesContainer = document.getElementById('games-container');
+            const loader = document.getElementById('infinite-scroll-loader');
+            const endMarker = document.getElementById('infinite-scroll-end');
+            const searchQuery = {{ search|json_encode|raw }};
+
+            if (!gamesContainer || !loader || !hasMore) {
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                const firstEntry = entries[0];
+                if (firstEntry.isIntersecting && !isLoading && hasMore) {
+                    loadMoreGames();
+                }
+            }, {
+                rootMargin: '250px',
+                threshold: 0.05
+            });
+
+            observer.observe(loader);
+
+            async function loadMoreGames() {
+                if (isLoading || !hasMore) return;
+                isLoading = true;
+                currentPage++;
+
+                try {
+                    const url = new URL('{{ path('app_game_index') }}', window.location.origin);
+                    url.searchParams.set('page', currentPage);
+                    url.searchParams.set('ajax', '1');
+                    if (searchQuery) {
+                        url.searchParams.set('q', searchQuery);
+                    }
+
+                    const response = await fetch(url.toString(), {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Erreur réseau: ${response.status}`);
+                    }
+
+                    const html = await response.text();
+                    if (html.trim().length > 0) {
+                        gamesContainer.insertAdjacentHTML('beforeend', html);
+                    }
+
+                    if (currentPage >= totalPages) {
+                        hasMore = false;
+                        loader.style.display = 'none';
+                        if (endMarker) {
+                            endMarker.style.display = 'block';
+                        }
+                        observer.unobserve(loader);
+                    }
+                } catch (error) {
+                    console.error('Erreur lors du chargement des jeux:', error);
+                    loader.innerHTML = '<span style="color: #fca5a5;">Erreur de connexion. Faites défiler pour réessayer.</span>';
+                } finally {
+                    isLoading = false;
+                }
+            }
+        });
+    </script>
 {% endblock %}
