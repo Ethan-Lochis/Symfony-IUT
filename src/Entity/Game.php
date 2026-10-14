@@ -230,7 +230,12 @@ class Game
                 $achievement->setGame(null);
             }
         }
-
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return $this->title ?? 'Jeu sans titre';
+    }
 }
+
