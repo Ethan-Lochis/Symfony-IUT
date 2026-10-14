@@ -20,11 +20,13 @@ final class GameController extends AbstractController
         UserGameRepository $userGameRepository
     ): Response {
         $search = trim($request->query->get('q', ''));
-        if (!empty($search)) {
-            $games = $gameRepository->searchByTitle($search);
-        } else {
-            $games = $gameRepository->fetchAll();
-        }
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 12;
+
+        $paginator = $gameRepository->findPaginated($page, $limit, $search);
+        $totalItems = count($paginator);
+        $totalPages = (int) ceil($totalItems / $limit);
+        $hasMore = $page < $totalPages;
 
         $user = $this->getUser();
         $userGamesByGameId = [];
@@ -36,10 +38,25 @@ final class GameController extends AbstractController
             }
         }
 
+        // Si requête AJAX pour le scroll infini
+        if ($request->query->getBoolean('ajax') || $request->isXmlHttpRequest()) {
+            return $this->render('game/_game_cards.html.twig', [
+                'games' => $paginator,
+                'userGamesByGameId' => $userGamesByGameId,
+                'hasMore' => $hasMore,
+                'page' => $page,
+                'totalPages' => $totalPages,
+            ]);
+        }
+
         return $this->render('game/index.html.twig', [
-            'games' => $games,
+            'games' => $paginator,
             'userGamesByGameId' => $userGamesByGameId,
             'search' => $search,
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'hasMore' => $hasMore,
+            'totalItems' => $totalItems,
         ]);
     }
     #[Route('/game/{id}', name: 'app_game_show')]
