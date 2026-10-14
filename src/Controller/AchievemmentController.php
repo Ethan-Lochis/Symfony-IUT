@@ -31,6 +31,9 @@ final class AchievemmentController extends AbstractController
             // 2. Enregistrement en base de données
             $em->persist($userAchievement);
             $em->flush();
+        } else {
+            $em->remove($existing);
+            $em->flush();
         }
 
         // 3. Redirection vers la page du jeu
