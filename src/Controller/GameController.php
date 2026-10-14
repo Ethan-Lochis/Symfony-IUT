@@ -3,14 +3,45 @@
 namespace App\Controller;
 
 use App\Entity\Game;
+use App\Repository\GameRepository;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class GameController extends AbstractController
 {
+    #[Route('/games', name: 'app_game_index')]
+    public function index(
+        Request $request,
+        GameRepository $gameRepository,
+        UserGameRepository $userGameRepository
+    ): Response {
+        $search = trim($request->query->get('q', ''));
+        if (!empty($search)) {
+            $games = $gameRepository->searchByTitle($search);
+        } else {
+            $games = $gameRepository->fetchAll();
+        }
+
+        $user = $this->getUser();
+        $userGamesByGameId = [];
+
+        if ($user) {
+            $userGames = $userGameRepository->findBy(['user' => $user]);
+            foreach ($userGames as $ug) {
+                $userGamesByGameId[$ug->getGame()->getId()] = $ug;
+            }
+        }
+
+        return $this->render('game/index.html.twig', [
+            'games' => $games,
+            'userGamesByGameId' => $userGamesByGameId,
+            'search' => $search,
+        ]);
+    }
     #[Route('/game/{id}', name: 'app_game_show')]
     public function show(
         Game $game,

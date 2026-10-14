@@ -1,20 +1,621 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{% block title %}
+    {% if app.user %}Ma Bibliothèque • Compltd{% else %}Suivi de Succès & Jeux Vidéo • Compltd{% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .library-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+
+        .library-header {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .library-header-text {
+            max-width: 600px;
+        }
+
+        .library-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.35rem;
+        }
+
+        .library-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .btn-add-game {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0.65rem 1.35rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-add-game:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.55);
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: rgba(22, 27, 38, 0.6);
+            border: 1px solid var(--surface-border);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: rgba(99, 102, 241, 0.18);
+            border-color: rgba(99, 102, 241, 0.45);
+            color: #ffffff;
+        }
+
+        .tab-count {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.1rem 0.45rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .tab-btn.active .tab-count {
+            background: rgba(99, 102, 241, 0.4);
+            color: #ffffff;
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 2rem;
+        }
+
+        .user-game-card {
+            background: rgba(22, 27, 38, 0.75);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: inherit;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .user-game-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .card-cover-wrap {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            background: #111827;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-cover-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .user-game-card:hover .card-cover-wrap img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 3rem;
+            opacity: 0.7;
+        }
+
+        .badge-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            border-radius: 9999px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(8px);
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .badge-status-backlog {
+            background: rgba(14, 165, 233, 0.25);
+            border: 1px solid rgba(14, 165, 233, 0.5);
+            color: #7dd3fc;
+        }
+
+        .badge-status-in_progress {
+            background: rgba(245, 158, 11, 0.25);
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            color: #fcd34d;
+        }
+
+        .badge-status-completed {
+            background: rgba(16, 185, 129, 0.25);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+
+        .badge-status-abandoned {
+            background: rgba(239, 68, 68, 0.25);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        .card-content {
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        /* Achievement Progress on Card */
+        .card-progress-wrap {
+            margin: 0.75rem 0 1.25rem;
+            background: rgba(15, 20, 32, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+        }
+
+        .card-progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.775rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .card-progress-label {
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .card-progress-val {
+            color: #a5b4fc;
+            font-weight: 700;
+        }
+
+        .card-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .card-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            border-radius: 9999px;
+            transition: width 0.4s ease;
+        }
+
+        .card-actions {
+            border-top: 1px solid var(--surface-border);
+            padding-top: 1rem;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .card-view-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #a5b4fc;
+            text-decoration: none;
+            font-size: 0.825rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .card-view-link:hover {
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+
+        .status-dropdown-mini {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.775rem;
+            font-family: inherit;
+            padding: 0.3rem 0.55rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .status-dropdown-mini option {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        /* Empty State */
+        .empty-library {
+            text-align: center;
+            padding: 4.5rem 1.5rem;
+            background: rgba(22, 27, 38, 0.5);
+            border: 1px dashed var(--surface-border);
+            border-radius: 24px;
+            max-width: 550px;
+            margin: 2rem auto;
+        }
+
+        .empty-library-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .empty-library h3 {
+            color: #ffffff;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-library p {
+            color: var(--text-muted);
+            margin-bottom: 1.75rem;
+            line-height: 1.6;
+        }
+
+        /* Landing / Guest View */
+        .guest-hero {
+            text-align: center;
+            padding: 4rem 1.5rem 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .guest-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            color: #c7d2fe;
+            border-radius: 9999px;
+            padding: 0.35rem 0.95rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .guest-title {
+            font-size: 3.25rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.25rem;
+        }
+
+        .guest-desc {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            line-height: 1.6;
+            margin-bottom: 2.25rem;
+        }
+
+        .guest-cta-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-guest-primary {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.75rem 1.6rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 18px rgba(99, 102, 241, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        .btn-guest-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-guest-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 0.75rem 1.6rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-guest-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <div class="library-container">
+        {# Flash Messages #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash-alert flash-{{ label }}">
+                    {% if label == 'success' %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    {% elseif label == 'error' %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    {% else %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    {% endif %}
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endfor %}
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+        {% if app.user %}
+            {# Utilisateur Connecté : Affichage de sa bibliothèque #}
+            <header class="library-header">
+                <div class="library-header-text">
+                    <h1 class="library-title">Ma Bibliothèque</h1>
+                    <p class="library-subtitle">Suivez vos jeux enregistrés, mettez à jour vos statuts et complétez vos succès.</p>
+                </div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/app/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>/app/templates/home/index.html.twig</code></li>
-    </ul>
-</div>
+                <a href="{{ path('app_game_index') }}" class="btn-add-game">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Explorer le catalogue</span>
+                </a>
+            </header>
+
+            {% if userGames is not empty %}
+                {# Onglets de filtres #}
+                <div class="filter-tabs" role="tablist">
+                    <button type="button" class="tab-btn active" data-filter="all">
+                        <span>Tous</span>
+                        <span class="tab-count">{{ statusCounts.all }}</span>
+                    </button>
+                    <button type="button" class="tab-btn" data-filter="in_progress">
+                        <span>⏳ En cours</span>
+                        <span class="tab-count">{{ statusCounts.in_progress }}</span>
+                    </button>
+                    <button type="button" class="tab-btn" data-filter="backlog">
+                        <span>📌 À faire</span>
+                        <span class="tab-count">{{ statusCounts.backlog }}</span>
+                    </button>
+                    <button type="button" class="tab-btn" data-filter="completed">
+                        <span>🏆 Terminés</span>
+                        <span class="tab-count">{{ statusCounts.completed }}</span>
+                    </button>
+                    <button type="button" class="tab-btn" data-filter="abandoned">
+                        <span>🛑 Abandonnés</span>
+                        <span class="tab-count">{{ statusCounts.abandoned }}</span>
+                    </button>
+                </div>
+
+                <div class="games-grid" id="library-grid">
+                    {% for userGame in userGames %}
+                        {% set game = userGame.game %}
+                        {% set stats = gameStats[game.id] is defined ? gameStats[game.id] : {'total': 0, 'unlocked': 0, 'percent': 0} %}
+                        {% set status = userGame.status ?? 'backlog' %}
+
+                        <div class="user-game-card" data-status="{{ status }}">
+                            <div class="card-cover-wrap">
+                                {% if game.coverUrl %}
+                                    <img src="{{ game.coverUrl }}" alt="{{ game.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="placeholder-icon">🎮</div>
+                                {% endif %}
+
+                                <span class="badge-status badge-status-{{ status }}">
+                                    {% if status == 'backlog' %}📌 Backlog
+                                    {% elseif status == 'in_progress' %}⏳ En cours
+                                    {% elseif status == 'completed' %}🏆 Terminé
+                                    {% elseif status == 'abandoned' %}🛑 Abandonné
+                                    {% else %}{{ status }}{% endif %}
+                                </span>
+                            </div>
+
+                            <div class="card-content">
+                                <h2 class="card-title">{{ game.title }}</h2>
+
+                                <div class="card-progress-wrap">
+                                    <div class="card-progress-header">
+                                        <span class="card-progress-label">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="8" r="7"/>
+                                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                                            </svg>
+                                            Succès : {{ stats.unlocked }} / {{ stats.total }}
+                                        </span>
+                                        <span class="card-progress-val">{{ stats.percent }}%</span>
+                                    </div>
+                                    <div class="card-bar-bg">
+                                        <div class="card-bar-fill" style="width: {{ stats.percent }}%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="card-actions">
+                                    <form action="{{ path('app_user_game_status', {id: game.id}) }}" method="POST">
+                                        <select name="status" class="status-dropdown-mini" onchange="this.form.submit()" aria-label="Changer le statut">
+                                            <option value="backlog" {{ status == 'backlog' ? 'selected' : '' }}>📌 Backlog</option>
+                                            <option value="in_progress" {{ status == 'in_progress' ? 'selected' : '' }}>⏳ En cours</option>
+                                            <option value="completed" {{ status == 'completed' ? 'selected' : '' }}>🏆 Terminé</option>
+                                            <option value="abandoned" {{ status == 'abandoned' ? 'selected' : '' }}>🛑 Abandonné</option>
+                                        </select>
+                                    </form>
+
+                                    <a href="{{ path('app_game_show', {id: game.id}) }}" class="card-view-link">
+                                        <span>Détails & Succès &rarr;</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-library">
+                    <span class="empty-library-icon">🎮</span>
+                    <h3>Votre bibliothèque est encore vide</h3>
+                    <p>Vous n'avez pas encore ajouté de jeux à votre compte. Parcourez notre catalogue et ajoutez vos jeux favoris pour suivre vos succès !</p>
+                    <a href="{{ path('app_game_index') }}" class="btn-add-game" style="display: inline-flex;">
+                        Parcourir le catalogue
+                    </a>
+                </div>
+            {% endif %}
+
+        {% else %}
+            {# Visiteur non connecté : Accueil de bienvenue #}
+            <div class="guest-hero">
+                <div class="guest-badge">
+                    <span>✨ Suivi ultime de succès de jeux vidéo</span>
+                </div>
+                <h1 class="guest-title">Suivez, gérez et complétez tous vos jeux</h1>
+                <p class="guest-desc">Compltd vous permet d'organiser votre bibliothèque personnelle, de suivre votre progression dans chaque jeu et de débloquer vos succès pas à pas.</p>
+                <div class="guest-cta-group">
+                    <a href="{{ path('app_login') }}" class="btn-guest-primary">Se connecter / S'inscrire</a>
+                    <a href="{{ path('app_game_index') }}" class="btn-guest-secondary">Découvrir le catalogue</a>
+                </div>
+            </div>
+
+            {% if sampleGames is not empty %}
+                <h2 style="font-size: 1.4rem; font-weight: 700; color: #ffffff; margin-bottom: 1.5rem; text-align: center;">Jeux récents disponibles</h2>
+                <div class="games-grid">
+                    {% for game in sampleGames %}
+                        <a href="{{ path('app_game_show', {id: game.id}) }}" class="user-game-card" style="text-decoration: none;">
+                            <div class="card-cover-wrap">
+                                {% if game.coverUrl %}
+                                    <img src="{{ game.coverUrl }}" alt="{{ game.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="placeholder-icon">🎮</div>
+                                {% endif %}
+                                {% if game.isDlc %}
+                                    <span class="badge-status badge-status-in_progress">DLC</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-content">
+                                <h3 class="card-title">{{ game.title }}</h3>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    {{ game.description }}
+                                </p>
+                                <span class="card-view-link" style="margin-top: auto;">Voir les succès &rarr;</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const cards = document.querySelectorAll('.user-game-card[data-status]');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const filter = tab.dataset.filter;
+
+                    cards.forEach(card => {
+                        if (filter === 'all' || card.dataset.status === filter) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
 {% endblock %}

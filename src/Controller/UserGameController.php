@@ -26,6 +26,7 @@ final class UserGameController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function toggle(
         Game $game,
+        Request $request,
         EntityManagerInterface $em,
         UserGameRepository $userGameRepository
     ): Response {
@@ -52,7 +53,12 @@ final class UserGameController extends AbstractController
 
         $em->flush();
 
-        // 4. Redirection vers la page du jeu
+        // 4. Redirection vers la page précédente si existante, sinon vers la page du jeu
+        $referer = $request->headers->get('referer');
+        if ($referer) {
+            return $this->redirect($referer);
+        }
+
         return $this->redirectToRoute('app_game_show', [
             'id' => $game->getId(),
         ]);
