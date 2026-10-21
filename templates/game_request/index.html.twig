@@ -1,0 +1,960 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Suggestions & Votes de Jeux • Compltd{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .requests-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+
+        .requests-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .requests-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        .requests-subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 650px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        /* Quota Bar Card */
+        .user-quota-card {
+            background: rgba(22, 27, 38, 0.75);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 1.25rem 1.75rem;
+            max-width: 720px;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .quota-info {
+            text-align: left;
+        }
+
+        .quota-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .quota-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .quota-pill-group {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .quota-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .quota-dot.used {
+            background: var(--accent);
+            border-color: #818cf8;
+            box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+        }
+
+        .quota-dot.limit {
+            background: #ef4444;
+            border-color: #f87171;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+        }
+
+        .btn-action-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.4rem;
+            border-radius: 12px;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-action-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-action-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        /* Filter and Sort Toolbar */
+        .toolbar-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid var(--surface-border);
+            padding: 0.75rem 1.25rem;
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            font-weight: 700;
+            margin-right: 0.25rem;
+        }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .filter-pill:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .filter-pill.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.25);
+        }
+
+        /* Requests Grid */
+        .requests-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 900px) {
+            .requests-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .request-card {
+            background: rgba(22, 27, 38, 0.75);
+            border: 1px solid var(--surface-border);
+            border-radius: 18px;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+            display: flex;
+            gap: 1.25rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        .request-card:hover {
+            border-color: var(--card-hover-border);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Upvote Column */
+        .upvote-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .btn-upvote {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            padding: 0.6rem 0.3rem;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            outline: none;
+        }
+
+        .btn-upvote:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .btn-upvote.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
+            border-color: #818cf8;
+            color: #a5b4fc;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-upvote.active svg {
+            fill: currentColor;
+            transform: scale(1.1);
+        }
+
+        .btn-upvote.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+        }
+
+        .btn-upvote.disabled:hover {
+            transform: none;
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+
+        .upvote-icon {
+            transition: transform 0.2s ease;
+        }
+
+        .upvote-count {
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-top: 0.35rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .upvote-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.8;
+            margin-top: 0.1rem;
+        }
+
+        /* Card Content */
+        .request-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .request-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .request-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .status-badge.pending {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+        }
+
+        .status-badge.approved {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399;
+        }
+
+        .status-badge.rejected {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+        }
+
+        .request-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .author-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .author-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .request-desc {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            margin-bottom: 0.85rem;
+            word-break: break-word;
+        }
+
+        .request-links {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+        }
+
+        .external-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #818cf8;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .external-link:hover {
+            color: #c7d2fe;
+            text-decoration: underline;
+        }
+
+        .admin-note-box {
+            background: rgba(30, 41, 59, 0.7);
+            border-left: 3px solid var(--accent);
+            padding: 0.6rem 0.85rem;
+            border-radius: 6px;
+            margin-top: 0.6rem;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+
+        .admin-note-title {
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-cancel-request {
+            background: transparent;
+            border: none;
+            color: #f87171;
+            font-size: 0.75rem;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-cancel-request:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1.5rem;
+            background: rgba(22, 27, 38, 0.4);
+            border: 1px dashed var(--surface-border);
+            border-radius: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 480px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* Modal / Form Styles */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-window {
+            background: #161b26;
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            padding: 2rem;
+            position: relative;
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-close-modal {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-close-modal:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .form-group-custom {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        .form-label-custom {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            background: rgba(11, 15, 25, 0.7);
+            border: 1px solid var(--surface-border);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .form-control-custom:focus {
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(11, 15, 25, 0.9);
+        }
+
+        .form-error-msg {
+            color: #f87171;
+            font-size: 0.8rem;
+            margin-top: 0.35rem;
+            display: block;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="requests-container">
+    {# En-tête héro #}
+    <div class="requests-header">
+        <div class="hero-badge">
+            <span>💡</span>
+            <span>Boîte à idées & Priorités</span>
+        </div>
+        <h1 class="requests-title">Mur des Propositions de Jeux</h1>
+        <p class="requests-subtitle">
+            Un jeu manque au catalogue ? Proposez-le à la communauté et votez pour que l'équipe l'ajoute en priorité avec tous ses succès !
+        </p>
+
+        {# Encart Quota & Action #}
+        {% if app.user %}
+            <div class="user-quota-card">
+                <div class="quota-info">
+                    <div class="quota-title">
+                        <span>Votre quota de propositions :</span>
+                        <div class="quota-pill-group">
+                            {% for i in 1..maxPending %}
+                                <div class="quota-dot {% if i <= pendingCount %}{% if pendingCount >= maxPending %}limit{% else %}used{% endif %}{% endif %}" title="Proposition {{ i }}"></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="quota-desc">
+                        {% if canSubmit %}
+                            Vous pouvez soumettre encore <strong>{{ maxPending - pendingCount }}</strong> proposition(s) en cours.
+                        {% else %}
+                            <span style="color: #fca5a5;">Vous avez atteint la limite de 3 demandes en cours. Dès qu'une demande sera traitée, votre quota sera libéré.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="button" class="btn-action-primary" id="btn-open-modal" {% if not canSubmit %}disabled title="Quota de 3 demandes atteint"{% endif %}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <span>Proposer un jeu</span>
+                </button>
+            </div>
+        {% else %}
+            <div class="user-quota-card" style="justify-content: center; text-align: center;">
+                <div class="quota-info" style="text-align: center;">
+                    <div class="quota-title" style="justify-content: center;">
+                        <span>Participez à la sélection des prochains jeux</span>
+                    </div>
+                    <div class="quota-desc" style="margin-bottom: 0.8rem;">
+                        Connectez-vous pour proposer jusqu'à 3 jeux et voter pour vos titres favoris !
+                    </div>
+                    <a href="{{ path('app_login') }}" class="btn-action-primary" style="margin: 0 auto;">
+                        <span>Se connecter</span>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {# Barre d'outils : Tris et Filtres #}
+    <div class="toolbar-wrapper">
+        <div class="filter-group">
+            <span class="filter-label">Trier :</span>
+            <a href="{{ path('app_game_request_index', { sort: 'popular', status: currentStatus }) }}" class="filter-pill {% if currentSort == 'popular' %}active{% endif %}">
+                <span>🔥</span>
+                <span>Les plus demandés</span>
+            </a>
+            <a href="{{ path('app_game_request_index', { sort: 'recent', status: currentStatus }) }}" class="filter-pill {% if currentSort == 'recent' %}active{% endif %}">
+                <span>⏱️</span>
+                <span>Récents</span>
+            </a>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label">Statut :</span>
+            <a href="{{ path('app_game_request_index', { sort: currentSort }) }}" class="filter-pill {% if currentStatus is null %}active{% endif %}">
+                <span>Tous</span>
+            </a>
+            <a href="{{ path('app_game_request_index', { sort: currentSort, status: 'PENDING' }) }}" class="filter-pill {% if currentStatus == 'PENDING' %}active{% endif %}">
+                <span>⏳ En attente</span>
+            </a>
+            <a href="{{ path('app_game_request_index', { sort: currentSort, status: 'APPROVED' }) }}" class="filter-pill {% if currentStatus == 'APPROVED' %}active{% endif %}">
+                <span>✅ Validés</span>
+            </a>
+            <a href="{{ path('app_game_request_index', { sort: currentSort, status: 'REJECTED' }) }}" class="filter-pill {% if currentStatus == 'REJECTED' %}active{% endif %}">
+                <span>❌ Refusés</span>
+            </a>
+        </div>
+    </div>
+
+    {# Grille des demandes #}
+    <div class="requests-grid">
+        {% for request in gameRequests %}
+            {% set isUpvoted = app.user ? request.isUpvotedBy(app.user) : false %}
+            {% set isClosed = request.status != 'PENDING' %}
+            <article class="request-card" id="request-card-{{ request.id }}">
+                {# Colonne d'upvote #}
+                <div class="upvote-column">
+                    {% if isClosed %}
+                        <div class="btn-upvote disabled" title="Les votes sont clos pour cette demande ({{ request.status == 'APPROVED' ? 'validée' : 'refusée' }})">
+                            <svg class="upvote-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                            <span class="upvote-count">{{ request.upvotesCount }}</span>
+                            <span class="upvote-label">Votes</span>
+                        </div>
+                    {% elseif app.user %}
+                        <form method="post" action="{{ path('app_game_request_vote', { id: request.id }) }}" class="vote-form" data-request-id="{{ request.id }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('vote_request_' ~ request.id) }}">
+                            <button type="submit" class="btn-upvote {% if isUpvoted %}active{% endif %}" title="{% if isUpvoted %}Retirer mon vote{% else %}Voter pour ce jeu{% endif %}">
+                                <svg class="upvote-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="18 15 12 9 6 15"></polyline>
+                                </svg>
+                                <span class="upvote-count">{{ request.upvotesCount }}</span>
+                                <span class="upvote-label">Votes</span>
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn-upvote" title="Connectez-vous pour voter">
+                            <svg class="upvote-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                            <span class="upvote-count">{{ request.upvotesCount }}</span>
+                            <span class="upvote-label">Votes</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                {# Contenu principal #}
+                <div class="request-content">
+                    <div class="request-header">
+                        <h2 class="request-title">{{ request.title }}</h2>
+
+                        {% if request.status == 'PENDING' %}
+                            <span class="status-badge pending">⏳ En attente</span>
+                        {% elseif request.status == 'APPROVED' %}
+                            <span class="status-badge approved">✅ Validé</span>
+                        {% elseif request.status == 'REJECTED' %}
+                            <span class="status-badge rejected">❌ Non retenu</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="request-meta">
+                        <span class="author-badge">
+                            <span class="author-avatar">
+                                {{ (request.requestedBy.username ? request.requestedBy.username|first : request.requestedBy.userIdentifier|first)|upper }}
+                            </span>
+                            <span>{{ request.requestedBy.username ?: request.requestedBy.userIdentifier }}</span>
+                        </span>
+                        <span>•</span>
+                        <span>{{ request.createdAt|date('d/m/Y') }}</span>
+                    </div>
+
+                    {% if request.description %}
+                        <p class="request-desc">{{ request.description|nl2br }}</p>
+                    {% endif %}
+
+                    {% if request.adminFeedback %}
+                        <div class="admin-note-box">
+                            <div class="admin-note-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                <span>Note de l'équipe</span>
+                            </div>
+                            <div>{{ request.adminFeedback }}</div>
+                        </div>
+                    {% endif %}
+
+                    <div class="request-links">
+                        <div>
+                            {% if request.externalUrl %}
+                                <a href="{{ request.externalUrl }}" target="_blank" rel="noopener noreferrer" class="external-link">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                    <span>Lien de référence</span>
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        {# Possibilité de retirer sa proposition tant qu'elle est en attente #}
+                        {% if app.user and request.requestedBy == app.user and request.status == 'PENDING' %}
+                            <form method="post" action="{{ path('app_game_request_delete', { id: request.id }) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir retirer cette demande ? Votre quota sera libéré.');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_request_' ~ request.id) }}">
+                                <button type="submit" class="btn-cancel-request">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                    <span>Retirer ma proposition</span>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">🎮</div>
+                <h3 class="empty-state-title">Aucune demande trouvée</h3>
+                <p class="empty-state-desc">
+                    {% if currentStatus %}
+                        Il n'y a actuellement aucune proposition correspondant à ce filtre.
+                    {% else %}
+                        Soyez le premier à proposer un jeu à intégrer à la plateforme !
+                    {% endif %}
+                </p>
+                {% if app.user and canSubmit %}
+                    <button type="button" class="btn-action-primary" onclick="document.getElementById('btn-open-modal').click();">
+                        <span>Proposer le premier jeu</span>
+                    </button>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{# Modal de soumission d'une nouvelle demande #}
+{% if form is defined and form is not null %}
+    <div class="modal-backdrop" id="modal-new-request">
+        <div class="modal-window">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span>🎮</span>
+                    <span>Proposer un nouveau jeu</span>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-close-modal" aria-label="Fermer">✕</button>
+            </div>
+
+            {{ form_start(form, { 'attr': { 'id': 'new-game-request-form' } }) }}
+                <div class="form-group-custom">
+                    {{ form_label(form.title, null, { 'label_attr': { 'class': 'form-label-custom' } }) }}
+                    {{ form_widget(form.title) }}
+                    {{ form_errors(form.title, { 'attr': { 'class': 'form-error-msg' } }) }}
+                </div>
+
+                <div class="form-group-custom">
+                    {{ form_label(form.description, null, { 'label_attr': { 'class': 'form-label-custom' } }) }}
+                    {{ form_widget(form.description) }}
+                    {{ form_errors(form.description, { 'attr': { 'class': 'form-error-msg' } }) }}
+                </div>
+
+                <div class="form-group-custom">
+                    {{ form_label(form.externalUrl, null, { 'label_attr': { 'class': 'form-label-custom' } }) }}
+                    {{ form_widget(form.externalUrl) }}
+                    {{ form_errors(form.externalUrl, { 'attr': { 'class': 'form-error-msg' } }) }}
+                </div>
+
+                <div style="margin-top: 1.75rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="btn-pill" id="btn-cancel-modal" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; padding: 0.7rem 1.25rem; border-radius: 12px; cursor: pointer;">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn-action-primary">
+                        <span>Envoyer la proposition (+1 vote)</span>
+                    </button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Modal Gestion
+            const modal = document.getElementById('modal-new-request');
+            const openBtn = document.getElementById('btn-open-modal');
+            const closeBtn = document.getElementById('btn-close-modal');
+            const cancelBtn = document.getElementById('btn-cancel-modal');
+
+            if (modal && openBtn) {
+                openBtn.addEventListener('click', () => {
+                    modal.classList.add('open');
+                });
+
+                const closeModal = () => modal.classList.remove('open');
+
+                if (closeBtn) closeBtn.addEventListener('click', closeModal);
+                if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modal.classList.contains('open')) {
+                        closeModal();
+                    }
+                });
+
+                // Si le formulaire contient des erreurs après soumission, ré-ouvrir la modale
+                {% if form is defined and form is not null and not form.vars.valid %}
+                    modal.classList.add('open');
+                {% endif %}
+            }
+
+            // 2. Gestion asynchrone des upvotes (AJAX)
+            document.querySelectorAll('.vote-form').forEach(form => {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const button = form.querySelector('.btn-upvote');
+                    const countElem = form.querySelector('.upvote-count');
+                    const formData = new FormData(form);
+
+                    // Désactive temporairement le bouton pendant l'appel
+                    button.disabled = true;
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success) {
+                                countElem.textContent = data.upvotesCount;
+                                if (data.isUpvoted) {
+                                    button.classList.add('active');
+                                    button.title = 'Retirer mon vote';
+                                } else {
+                                    button.classList.remove('active');
+                                    button.title = 'Voter pour ce jeu';
+                                }
+                            }
+                        } else {
+                            // En cas d'erreur de session ou CSRF, recharger la page
+                            window.location.reload();
+                        }
+                    } catch (err) {
+                        console.error('Erreur lors du vote:', err);
+                        // Fallback soumission classique
+                        form.submit();
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}
