@@ -66,11 +66,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'user')]
     private Collection $userGames;
 
+    /**
+     * @var Collection<int, GameRequest>
+     */
+    #[ORM\OneToMany(targetEntity: GameRequest::class, mappedBy: 'requestedBy', cascade: ['remove'], orphanRemoval: true)]
+    private Collection $gameRequests;
+
+    /**
+     * @var Collection<int, GameRequest>
+     */
+    #[ORM\ManyToMany(targetEntity: GameRequest::class, mappedBy: 'upvoters')]
+    private Collection $upvotedGameRequests;
+
     public function __construct()
     {
         $this->games = new ArrayCollection();
         $this->userAchievements = new ArrayCollection();
         $this->userGames = new ArrayCollection();
+        $this->gameRequests = new ArrayCollection();
+        $this->upvotedGameRequests = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -298,6 +312,63 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             if ($userGame->getUser() === $this) {
                 $userGame->setUser(null);
             }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, GameRequest>
+     */
+    public function getGameRequests(): Collection
+    {
+        return $this->gameRequests;
+    }
+
+    public function addGameRequest(GameRequest $gameRequest): static
+    {
+        if (!$this->gameRequests->contains($gameRequest)) {
+            $this->gameRequests->add($gameRequest);
+            $gameRequest->setRequestedBy($this);
+        }
+
+        return $this;
+    }
+
+    public function removeGameRequest(GameRequest $gameRequest): static
+    {
+        if ($this->gameRequests->removeElement($gameRequest)) {
+            // set the owning side to null (unless already changed)
+            if ($gameRequest->getRequestedBy() === $this) {
+                $gameRequest->setRequestedBy(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, GameRequest>
+     */
+    public function getUpvotedGameRequests(): Collection
+    {
+        return $this->upvotedGameRequests;
+    }
+
+    public function addUpvotedGameRequest(GameRequest $gameRequest): static
+    {
+        if (!$this->upvotedGameRequests->contains($gameRequest)) {
+            $this->upvotedGameRequests->add($gameRequest);
+            $gameRequest->addUpvoter($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUpvotedGameRequest(GameRequest $gameRequest): static
+    {
+        if ($this->upvotedGameRequests->removeElement($gameRequest)) {
+            $gameRequest->removeUpvoter($this);
         }
 
         return $this;
