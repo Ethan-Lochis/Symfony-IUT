@@ -59,6 +59,8 @@ final class GameController extends AbstractController
             'totalItems' => $totalItems,
         ]);
     }
+
+    
     #[Route('/game/{id}', name: 'app_game_show')]
     public function show(
         Game $game,
