@@ -7,131 +7,134 @@
         .catalog-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 2.5rem 1.5rem 5rem;
+            padding: 2rem 1.5rem 4rem;
         }
 
         .catalog-header {
-            margin-bottom: 2.5rem;
-            text-align: center;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .catalog-header-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--surface-border);
         }
 
         .catalog-title {
-            font-size: 2.5rem;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
         }
 
         .catalog-subtitle {
             color: var(--text-muted);
-            font-size: 1.05rem;
-            max-width: 600px;
-            margin: 0 auto 1.75rem;
+            font-size: 0.925rem;
         }
 
         /* Barre de recherche */
         .search-bar-wrap {
-            max-width: 520px;
-            margin: 0 auto;
-            position: relative;
+            width: 100%;
+            max-width: 420px;
         }
 
         .search-input-group {
             display: flex;
             align-items: center;
-            background: rgba(22, 27, 38, 0.75);
+            background: var(--surface-color);
             border: 1px solid var(--surface-border);
-            border-radius: 9999px;
-            padding: 0.4rem 0.6rem 0.4rem 1.25rem;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-            transition: all 0.25s ease;
+            border-radius: 6px;
+            padding: 0.3rem 0.35rem 0.3rem 0.85rem;
+            transition: border-color 0.15s ease;
         }
 
         .search-input-group:focus-within {
-            border-color: rgba(99, 102, 241, 0.5);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+            border-color: var(--accent);
         }
 
         .search-input {
             flex: 1;
             background: transparent;
             border: none;
-            color: #ffffff;
-            font-size: 0.95rem;
+            color: var(--text-main);
+            font-size: 0.875rem;
             font-family: inherit;
             outline: none;
         }
 
         .search-input::placeholder {
-            color: #64748b;
+            color: var(--text-muted);
         }
 
         .search-submit-btn {
-            background: var(--accent-gradient);
+            background: var(--accent);
             border: none;
             color: #ffffff;
-            padding: 0.55rem 1.15rem;
-            border-radius: 9999px;
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.825rem;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: background-color 0.15s ease;
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.35rem;
+            text-decoration: none;
         }
 
         .search-submit-btn:hover {
-            transform: scale(1.03);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.45);
+            background: var(--accent-hover);
         }
 
         .search-reset-link {
             display: inline-flex;
             align-items: center;
-            margin-top: 0.6rem;
-            font-size: 0.85rem;
-            color: #94a3b8;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
             text-decoration: none;
             gap: 0.3rem;
             transition: color 0.15s ease;
         }
 
         .search-reset-link:hover {
-            color: #ffffff;
+            color: var(--text-main);
         }
 
         /* Flash Alerts */
         .flash-alert {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.85rem 1.25rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            backdrop-filter: blur(12px);
+            gap: 0.65rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
         }
 
         .flash-success {
-            background: rgba(16, 185, 129, 0.12);
+            background: rgba(16, 185, 129, 0.1);
             border: 1px solid rgba(16, 185, 129, 0.3);
             color: #6ee7b7;
         }
 
         .flash-error {
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #fca5a5;
+            background: var(--danger-bg, rgba(239, 68, 68, 0.1));
+            border: 1px solid var(--danger-border, rgba(239, 68, 68, 0.3));
+            color: var(--danger-text, #f87171);
         }
 
         .flash-info {
-            background: rgba(59, 130, 246, 0.12);
+            background: rgba(59, 130, 246, 0.1);
             border: 1px solid rgba(59, 130, 246, 0.3);
             color: #93c5fd;
         }
@@ -139,36 +142,33 @@
         /* Grille des jeux */
         .games-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-            gap: 2rem;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1.25rem;
         }
 
         .game-card {
-            background: rgba(22, 27, 38, 0.75);
+            background: var(--surface-color);
             border: 1px solid var(--surface-border);
-            border-radius: 20px;
+            border-radius: 8px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             color: inherit;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            backdrop-filter: blur(12px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.15s ease;
             position: relative;
         }
 
         .game-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(99, 102, 241, 0.4);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.15);
+            border-color: var(--card-hover-border);
         }
 
         .game-card-image-wrap {
             position: relative;
             width: 100%;
-            height: 200px;
+            height: 170px;
             overflow: hidden;
-            background: #111827;
+            background: #14171a;
+            border-bottom: 1px solid var(--surface-border);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -178,82 +178,77 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
-        }
-
-        .game-card:hover .game-card-image-wrap img {
-            transform: scale(1.05);
         }
 
         .game-placeholder-icon {
-            font-size: 3.5rem;
-            opacity: 0.7;
+            font-size: 2rem;
+            color: var(--text-muted);
+            opacity: 0.5;
         }
 
         .game-badge-group {
             position: absolute;
-            top: 12px;
-            right: 12px;
+            top: 8px;
+            right: 8px;
             display: flex;
-            gap: 0.4rem;
+            gap: 0.35rem;
             z-index: 2;
         }
 
         .game-badge {
-            background: rgba(15, 23, 42, 0.88);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #e2e8f0;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.725rem;
-            font-weight: 700;
+            background: #181b1f;
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
         }
 
         .game-badge-in-library {
-            background: rgba(16, 185, 129, 0.2);
+            background: #142921;
             border-color: rgba(16, 185, 129, 0.4);
             color: #6ee7b7;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.25rem;
         }
 
         .game-card-content {
-            padding: 1.5rem;
+            padding: 1rem 1.15rem;
             display: flex;
             flex-direction: column;
             flex-grow: 1;
         }
 
         .game-card-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: #ffffff;
-            line-height: 1.3;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-main);
+            line-height: 1.35;
         }
 
         .game-card-desc {
-            font-size: 0.875rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
-            margin-bottom: 1.25rem;
+            margin-bottom: 1rem;
             display: -webkit-box;
-            -webkit-line-clamp: 3;
+            -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
             flex-grow: 1;
-            line-height: 1.55;
+            line-height: 1.5;
         }
 
         .game-card-actions {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
+            gap: 0.5rem;
             border-top: 1px solid var(--surface-border);
-            padding-top: 1.15rem;
+            padding-top: 0.85rem;
             margin-top: auto;
         }
 
@@ -262,12 +257,12 @@
             align-items: center;
             justify-content: space-between;
             font-size: 0.8rem;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 8px;
-            padding: 0.4rem 0.75rem;
-            color: #cbd5e1;
+            font-weight: 500;
+            background: #14171a;
+            border: 1px solid var(--surface-border);
+            border-radius: 6px;
+            padding: 0.4rem 0.65rem;
+            color: var(--text-main);
         }
 
         .status-dot {
@@ -275,7 +270,7 @@
             height: 7px;
             border-radius: 50%;
             display: inline-block;
-            margin-right: 0.4rem;
+            margin-right: 0.35rem;
         }
 
         .status-dot.status-backlog { background: #38bdf8; }
@@ -288,58 +283,58 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.45rem;
-            background: var(--accent-gradient);
+            gap: 0.4rem;
+            background: var(--accent);
             border: none;
             color: #ffffff;
             font-weight: 600;
-            font-size: 0.85rem;
-            padding: 0.6rem 1rem;
-            border-radius: 10px;
+            font-size: 0.825rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            transition: background-color 0.15s ease;
         }
 
         .btn-card-add:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+            background: var(--accent-hover);
         }
 
         .btn-card-view {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.4rem;
-            color: #a5b4fc;
+            gap: 0.35rem;
+            color: var(--text-muted);
             text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 600;
-            padding: 0.35rem;
-            border-radius: 8px;
-            transition: color 0.15s ease, background 0.15s ease;
+            font-size: 0.825rem;
+            font-weight: 500;
+            padding: 0.4rem 0.65rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .btn-card-view:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--surface-border);
         }
 
         .empty-state {
             text-align: center;
-            padding: 4rem 1.5rem;
+            padding: 3rem 1.5rem;
             color: var(--text-muted);
-            background: rgba(22, 27, 38, 0.6);
-            border: 1px dashed var(--surface-border);
-            border-radius: 20px;
-            max-width: 500px;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            max-width: 480px;
             margin: 2rem auto;
         }
 
-        .empty-state-icon {
-            font-size: 3rem;
-            margin-bottom: 0.75rem;
-            display: block;
+        .empty-state h3 {
+            color: var(--text-main);
+            font-size: 1.1rem;
+            margin-bottom: 0.35rem;
         }
 
         /* Infinite Scroll styles */
@@ -347,18 +342,18 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.85rem;
-            padding: 3rem 1rem;
-            color: #94a3b8;
-            font-size: 0.95rem;
-            font-weight: 600;
+            gap: 0.75rem;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
         }
 
         .scroll-spinner {
-            width: 24px;
-            height: 24px;
-            border: 3px solid rgba(255, 255, 255, 0.1);
-            border-top-color: #6366f1;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--surface-border);
+            border-top-color: var(--accent);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
@@ -369,10 +364,9 @@
 
         .scroll-end {
             text-align: center;
-            padding: 3.5rem 1rem 1rem;
-            color: #64748b;
-            font-size: 0.9rem;
-            font-weight: 600;
+            padding: 2.5rem 1rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
         }
     </style>
 {% endblock %}
@@ -384,11 +378,11 @@
             {% for message in messages %}
                 <div class="flash-alert flash-{{ label }}">
                     {% if label == 'success' %}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     {% elseif label == 'error' %}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                     {% else %}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     {% endif %}
                     <span>{{ message }}</span>
                 </div>
@@ -396,25 +390,29 @@
         {% endfor %}
 
         <header class="catalog-header">
-            <h1 class="catalog-title">Catalogue des Jeux</h1>
-            <p class="catalog-subtitle">Explorez tous les jeux du site et ajoutez-les à votre bibliothèque personnelle pour suivre vos succès</p>
+            <div class="catalog-header-top">
+                <div>
+                    <h1 class="catalog-title">Catalogue des Jeux</h1>
+                    <p class="catalog-subtitle">Explorez les jeux disponibles et gérez votre bibliothèque de succès.</p>
+                </div>
 
-            <div class="search-bar-wrap">
-                <form action="{{ path('app_game_index') }}" method="GET" class="search-input-group">
-                    <input type="text" name="q" value="{{ search }}" class="search-input" placeholder="Rechercher un jeu par titre..." aria-label="Recherche de jeux">
-                    <button type="submit" class="search-submit-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <span>Rechercher</span>
-                    </button>
-                </form>
-                {% if search is not empty %}
-                    <a href="{{ path('app_game_index') }}" class="search-reset-link">
-                        ✕ Réinitialiser la recherche (résultats pour « {{ search }} »)
-                    </a>
-                {% endif %}
+                <div class="search-bar-wrap">
+                    <form action="{{ path('app_game_index') }}" method="GET" class="search-input-group">
+                        <input type="text" name="q" value="{{ search }}" class="search-input" placeholder="Rechercher un jeu par titre..." aria-label="Recherche de jeux">
+                        <button type="submit" class="search-submit-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <span>Rechercher</span>
+                        </button>
+                    </form>
+                    {% if search is not empty %}
+                        <a href="{{ path('app_game_index') }}" class="search-reset-link">
+                            ✕ Réinitialiser la recherche (« {{ search }} »)
+                        </a>
+                    {% endif %}
+                </div>
             </div>
         </header>
 
@@ -433,7 +431,6 @@
             </div>
         {% else %}
             <div class="empty-state">
-                <span class="empty-state-icon">🔍</span>
                 <h3>Aucun jeu trouvé</h3>
                 <p>Aucun titre ne correspond à votre recherche actuelle.</p>
                 {% if search is not empty %}
@@ -511,7 +508,7 @@
                     }
                 } catch (error) {
                     console.error('Erreur lors du chargement des jeux:', error);
-                    loader.innerHTML = '<span style="color: #fca5a5;">Erreur de connexion. Faites défiler pour réessayer.</span>';
+                    loader.innerHTML = '<span style="color: var(--danger-text, #f87171);">Erreur de connexion. Faites défiler pour réessayer.</span>';
                 } finally {
                     isLoading = false;
                 }

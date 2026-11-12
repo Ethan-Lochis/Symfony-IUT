@@ -7,61 +7,54 @@
         .requests-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 2.5rem 1.5rem 5rem;
+            padding: 2rem 1.5rem 4rem;
         }
 
         .requests-header {
-            text-align: center;
-            margin-bottom: 2.5rem;
-            position: relative;
+            margin-bottom: 2rem;
         }
 
         .hero-badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.35rem 0.9rem;
-            border-radius: 9999px;
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.35);
-            color: #a5b4fc;
-            font-size: 0.85rem;
+            gap: 0.4rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            color: var(--accent);
+            font-size: 0.8rem;
             font-weight: 600;
-            margin-bottom: 1rem;
+            margin-bottom: 0.75rem;
         }
 
         .requests-title {
-            font-size: 2.5rem;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.75rem;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
         }
 
         .requests-subtitle {
             color: var(--text-muted);
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             max-width: 650px;
-            margin: 0 auto 2rem;
+            margin-bottom: 1.5rem;
             line-height: 1.6;
         }
 
         /* Quota Bar Card */
         .user-quota-card {
-            background: rgba(22, 27, 38, 0.75);
+            background: var(--surface-color);
             border: 1px solid var(--surface-border);
-            border-radius: 16px;
-            padding: 1.25rem 1.75rem;
-            max-width: 720px;
-            margin: 0 auto 2rem;
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1.5rem;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
         }
 
         .quota-info {
@@ -70,12 +63,12 @@
 
         .quota-title {
             font-size: 0.95rem;
-            font-weight: 700;
-            color: #ffffff;
+            font-weight: 600;
+            color: var(--text-main);
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.25rem;
         }
 
         .quota-desc {
@@ -90,53 +83,47 @@
         }
 
         .quota-dot {
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.2s ease;
+            background: #20242a;
+            border: 1px solid var(--surface-border);
         }
 
         .quota-dot.used {
             background: var(--accent);
-            border-color: #818cf8;
-            box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+            border-color: var(--accent);
         }
 
         .quota-dot.limit {
             background: #ef4444;
-            border-color: #f87171;
-            box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+            border-color: var(--danger-text);
         }
 
         .btn-action-primary {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.7rem 1.4rem;
-            border-radius: 12px;
-            background: var(--accent-gradient);
+            padding: 0.6rem 1.15rem;
+            border-radius: 6px;
+            background: var(--accent);
             color: #ffffff;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             text-decoration: none;
-            border: none;
+            border: 1px solid transparent;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease;
             white-space: nowrap;
         }
 
         .btn-action-primary:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.5);
+            background: var(--accent-hover);
         }
 
         .btn-action-primary:disabled {
             opacity: 0.5;
             cursor: not-allowed;
-            filter: grayscale(0.5);
         }
 
         /* Filter and Sort Toolbar */
@@ -146,27 +133,26 @@
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            margin-bottom: 2rem;
-            background: rgba(17, 24, 39, 0.6);
+            margin-bottom: 1.5rem;
+            background: var(--surface-color);
             border: 1px solid var(--surface-border);
-            padding: 0.75rem 1.25rem;
-            border-radius: 16px;
-            backdrop-filter: blur(12px);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
         }
 
         .filter-group {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.4rem;
         }
 
         .filter-label {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #64748b;
-            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 600;
             margin-right: 0.25rem;
         }
 
@@ -174,35 +160,33 @@
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            padding: 0.4rem 0.85rem;
-            border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #94a3b8;
-            font-size: 0.85rem;
-            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            background: #20242a;
+            border: 1px solid var(--surface-border);
+            color: var(--text-muted);
+            font-size: 0.825rem;
+            font-weight: 500;
             text-decoration: none;
-            transition: all 0.15s ease;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
         }
 
         .filter-pill:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            border-color: var(--card-hover-border);
         }
 
         .filter-pill.active {
-            background: rgba(99, 102, 241, 0.2);
-            border-color: rgba(99, 102, 241, 0.5);
-            color: #ffffff;
-            box-shadow: 0 0 10px rgba(99, 102, 241, 0.25);
+            background: rgba(59, 130, 246, 0.12);
+            border-color: var(--accent);
+            color: var(--text-main);
         }
 
         /* Requests Grid */
         .requests-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 1.25rem;
+            gap: 1rem;
         }
 
         @media (min-width: 900px) {
@@ -212,22 +196,18 @@
         }
 
         .request-card {
-            background: rgba(22, 27, 38, 0.75);
+            background: var(--surface-color);
             border: 1px solid var(--surface-border);
-            border-radius: 18px;
-            padding: 1.5rem;
-            backdrop-filter: blur(12px);
+            border-radius: 8px;
+            padding: 1.25rem;
             display: flex;
-            gap: 1.25rem;
-            transition: all 0.25s ease;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            gap: 1rem;
+            transition: border-color 0.15s ease;
             position: relative;
         }
 
         .request-card:hover {
             border-color: var(--card-hover-border);
-            transform: translateY(-2px);
-            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
         }
 
         /* Upvote Column */
@@ -243,65 +223,56 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            width: 58px;
-            padding: 0.6rem 0.3rem;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #94a3b8;
+            width: 54px;
+            padding: 0.5rem 0.25rem;
+            border-radius: 6px;
+            background: #20242a;
+            border: 1px solid var(--surface-border);
+            color: var(--text-muted);
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
             text-decoration: none;
             outline: none;
         }
 
         .btn-upvote:hover {
-            background: rgba(99, 102, 241, 0.15);
-            border-color: rgba(99, 102, 241, 0.4);
-            color: #ffffff;
-            transform: scale(1.05);
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--accent);
+            color: var(--text-main);
         }
 
         .btn-upvote.active {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
-            border-color: #818cf8;
-            color: #a5b4fc;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .btn-upvote.active svg {
             fill: currentColor;
-            transform: scale(1.1);
         }
 
         .btn-upvote.disabled {
             opacity: 0.45;
             cursor: not-allowed;
-            filter: grayscale(0.6);
         }
 
         .btn-upvote.disabled:hover {
-            transform: none;
-            background: rgba(255, 255, 255, 0.04);
-            border-color: rgba(255, 255, 255, 0.1);
-            color: #94a3b8;
-        }
-
-        .upvote-icon {
-            transition: transform 0.2s ease;
+            background: #20242a;
+            border-color: var(--surface-border);
+            color: var(--text-muted);
         }
 
         .upvote-count {
-            font-size: 1.05rem;
-            font-weight: 800;
-            margin-top: 0.35rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
             font-variant-numeric: tabular-nums;
         }
 
         .upvote-label {
             font-size: 0.65rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             opacity: 0.8;
             margin-top: 0.1rem;
         }
@@ -319,14 +290,14 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 0.75rem;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.4rem;
         }
 
         .request-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #ffffff;
-            line-height: 1.3;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.35;
             word-break: break-word;
         }
 
@@ -334,32 +305,32 @@
         .status-badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 700;
+            gap: 0.3rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
             letter-spacing: 0.02em;
             text-transform: uppercase;
             white-space: nowrap;
         }
 
         .status-badge.pending {
-            background: rgba(245, 158, 11, 0.15);
-            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
             color: #fbbf24;
         }
 
         .status-badge.approved {
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
             color: #34d399;
         }
 
         .status-badge.rejected {
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #f87171;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
         }
 
         .request-meta {
@@ -368,7 +339,7 @@
             gap: 0.5rem;
             font-size: 0.8rem;
             color: var(--text-muted);
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.65rem;
             flex-wrap: wrap;
         }
 
@@ -376,28 +347,28 @@
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            font-weight: 600;
-            color: #cbd5e1;
+            font-weight: 500;
+            color: var(--text-main);
         }
 
         .author-avatar {
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: var(--accent-gradient);
+            background: var(--accent);
             color: #ffffff;
             font-size: 0.65rem;
-            font-weight: 800;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .request-desc {
-            font-size: 0.9rem;
-            color: #cbd5e1;
+            font-size: 0.875rem;
+            color: var(--text-muted);
             line-height: 1.5;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.75rem;
             word-break: break-word;
         }
 
@@ -408,7 +379,7 @@
             justify-content: space-between;
             gap: 0.75rem;
             padding-top: 0.75rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-top: 1px solid var(--surface-border);
             font-size: 0.8rem;
         }
 
@@ -416,31 +387,33 @@
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            color: #818cf8;
+            color: var(--accent);
             text-decoration: none;
             transition: color 0.15s ease;
         }
 
         .external-link:hover {
-            color: #c7d2fe;
+            color: var(--accent-hover);
             text-decoration: underline;
         }
 
         .admin-note-box {
-            background: rgba(30, 41, 59, 0.7);
+            background: #20242a;
+            border: 1px solid var(--surface-border);
             border-left: 3px solid var(--accent);
             padding: 0.6rem 0.85rem;
             border-radius: 6px;
-            margin-top: 0.6rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.75rem;
             font-size: 0.82rem;
-            color: #e2e8f0;
+            color: var(--text-main);
         }
 
         .admin-note-title {
-            font-weight: 700;
+            font-weight: 600;
             font-size: 0.75rem;
             text-transform: uppercase;
-            color: #a5b4fc;
+            color: var(--accent);
             margin-bottom: 0.2rem;
             display: flex;
             align-items: center;
@@ -449,51 +422,45 @@
 
         .btn-cancel-request {
             background: transparent;
-            border: none;
-            color: #f87171;
+            border: 1px solid transparent;
+            color: var(--danger-text);
             font-size: 0.75rem;
             cursor: pointer;
             padding: 0.25rem 0.5rem;
             border-radius: 6px;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
         }
 
         .btn-cancel-request:hover {
-            background: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
         }
 
         /* Empty State */
         .empty-state {
             text-align: center;
-            padding: 4rem 1.5rem;
-            background: rgba(22, 27, 38, 0.4);
-            border: 1px dashed var(--surface-border);
-            border-radius: 20px;
+            padding: 3rem 1.5rem;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
             grid-column: 1 / -1;
         }
 
-        .empty-state-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            opacity: 0.8;
-        }
-
         .empty-state-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 0.5rem;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.4rem;
         }
 
         .empty-state-desc {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: var(--text-muted);
             max-width: 480px;
-            margin: 0 auto 1.5rem;
+            margin: 0 auto 1.25rem;
         }
 
         /* Modal / Form Styles */
@@ -504,8 +471,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(11, 15, 25, 0.85);
-            backdrop-filter: blur(8px);
+            background: rgba(17, 19, 21, 0.85);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -517,102 +483,103 @@
         }
 
         .modal-window {
-            background: #161b26;
+            background: var(--surface-color);
             border: 1px solid var(--surface-border);
-            border-radius: 20px;
+            border-radius: 8px;
             width: 100%;
-            max-width: 580px;
+            max-width: 540px;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
-            padding: 2rem;
+            padding: 1.5rem;
             position: relative;
-            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes modalFadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95) translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
         }
 
         .modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
             border-bottom: 1px solid var(--surface-border);
         }
 
         .modal-title {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
         .btn-close-modal {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #94a3b8;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
+            background: #20242a;
+            border: 1px solid var(--surface-border);
+            color: var(--text-muted);
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease, border-color 0.15s ease;
         }
 
         .btn-close-modal:hover {
-            background: rgba(255, 255, 255, 0.15);
-            color: #ffffff;
+            border-color: var(--card-hover-border);
+            color: var(--text-main);
+        }
+
+        .btn-secondary-modal {
+            background: #20242a;
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 0.6rem 1.15rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .btn-secondary-modal:hover {
+            border-color: var(--card-hover-border);
         }
 
         .form-group-custom {
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.15rem;
             text-align: left;
         }
 
         .form-label-custom {
             display: block;
             font-size: 0.85rem;
-            font-weight: 700;
-            color: #e2e8f0;
-            margin-bottom: 0.4rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
         }
 
         .form-control-custom {
             width: 100%;
-            padding: 0.75rem 1rem;
-            border-radius: 10px;
-            background: rgba(11, 15, 25, 0.7);
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            background: var(--bg-color);
             border: 1px solid var(--surface-border);
-            color: #ffffff;
+            color: var(--text-main);
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             outline: none;
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease;
             box-sizing: border-box;
         }
 
         .form-control-custom:focus {
-            border-color: rgba(99, 102, 241, 0.6);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-            background: rgba(11, 15, 25, 0.9);
+            border-color: var(--accent);
         }
 
         .form-error-msg {
-            color: #f87171;
+            color: var(--danger-text);
             font-size: 0.8rem;
             margin-top: 0.35rem;
             display: block;
@@ -625,12 +592,11 @@
     {# En-tête héro #}
     <div class="requests-header">
         <div class="hero-badge">
-            <span>💡</span>
             <span>Boîte à idées & Priorités</span>
         </div>
         <h1 class="requests-title">Mur des Propositions de Jeux</h1>
         <p class="requests-subtitle">
-            Un jeu manque au catalogue ? Proposez-le à la communauté et votez pour que l'équipe l'ajoute en priorité avec tous ses succès !
+            Un jeu manque au catalogue ? Proposez-le à la communauté et votez pour que l'équipe l'ajoute en priorité avec tous ses succès.
         </p>
 
         {# Encart Quota & Action #}
@@ -649,29 +615,29 @@
                         {% if canSubmit %}
                             Vous pouvez soumettre encore <strong>{{ maxPending - pendingCount }}</strong> proposition(s) en cours.
                         {% else %}
-                            <span style="color: #fca5a5;">Vous avez atteint la limite de 3 demandes en cours. Dès qu'une demande sera traitée, votre quota sera libéré.</span>
+                            <span style="color: var(--danger-text);">Vous avez atteint la limite de 3 demandes en cours. Dès qu'une demande sera traitée, votre quota sera libéré.</span>
                         {% endif %}
                     </div>
                 </div>
 
                 <button type="button" class="btn-action-primary" id="btn-open-modal" {% if not canSubmit %}disabled title="Quota de 3 demandes atteint"{% endif %}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                     <span>Proposer un jeu</span>
                 </button>
             </div>
         {% else %}
-            <div class="user-quota-card" style="justify-content: center; text-align: center;">
-                <div class="quota-info" style="text-align: center;">
-                    <div class="quota-title" style="justify-content: center;">
+            <div class="user-quota-card">
+                <div class="quota-info">
+                    <div class="quota-title">
                         <span>Participez à la sélection des prochains jeux</span>
                     </div>
-                    <div class="quota-desc" style="margin-bottom: 0.8rem;">
-                        Connectez-vous pour proposer jusqu'à 3 jeux et voter pour vos titres favoris !
+                    <div class="quota-desc">
+                        Connectez-vous pour proposer jusqu'à 3 jeux et voter pour vos titres favoris.
                     </div>
-                    <a href="{{ path('app_login') }}" class="btn-action-primary" style="margin: 0 auto;">
-                        <span>Se connecter</span>
-                    </a>
                 </div>
+                <a href="{{ path('app_login') }}" class="btn-action-primary">
+                    <span>Se connecter</span>
+                </a>
             </div>
         {% endif %}
     </div>
@@ -681,11 +647,9 @@
         <div class="filter-group">
             <span class="filter-label">Trier :</span>
             <a href="{{ path('app_game_request_index', { sort: 'popular', status: currentStatus }) }}" class="filter-pill {% if currentSort == 'popular' %}active{% endif %}">
-                <span>🔥</span>
                 <span>Les plus demandés</span>
             </a>
             <a href="{{ path('app_game_request_index', { sort: 'recent', status: currentStatus }) }}" class="filter-pill {% if currentSort == 'recent' %}active{% endif %}">
-                <span>⏱️</span>
                 <span>Récents</span>
             </a>
         </div>
@@ -696,13 +660,13 @@
                 <span>Tous</span>
             </a>
             <a href="{{ path('app_game_request_index', { sort: currentSort, status: 'PENDING' }) }}" class="filter-pill {% if currentStatus == 'PENDING' %}active{% endif %}">
-                <span>⏳ En attente</span>
+                <span>En attente</span>
             </a>
             <a href="{{ path('app_game_request_index', { sort: currentSort, status: 'APPROVED' }) }}" class="filter-pill {% if currentStatus == 'APPROVED' %}active{% endif %}">
-                <span>✅ Validés</span>
+                <span>Validés</span>
             </a>
             <a href="{{ path('app_game_request_index', { sort: currentSort, status: 'REJECTED' }) }}" class="filter-pill {% if currentStatus == 'REJECTED' %}active{% endif %}">
-                <span>❌ Refusés</span>
+                <span>Refusés</span>
             </a>
         </div>
     </div>
@@ -717,7 +681,7 @@
                 <div class="upvote-column">
                     {% if isClosed %}
                         <div class="btn-upvote disabled" title="Les votes sont clos pour cette demande ({{ request.status == 'APPROVED' ? 'validée' : 'refusée' }})">
-                            <svg class="upvote-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="upvote-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15"></polyline>
                             </svg>
                             <span class="upvote-count">{{ request.upvotesCount }}</span>
@@ -727,7 +691,7 @@
                         <form method="post" action="{{ path('app_game_request_vote', { id: request.id }) }}" class="vote-form" data-request-id="{{ request.id }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('vote_request_' ~ request.id) }}">
                             <button type="submit" class="btn-upvote {% if isUpvoted %}active{% endif %}" title="{% if isUpvoted %}Retirer mon vote{% else %}Voter pour ce jeu{% endif %}">
-                                <svg class="upvote-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="upvote-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="18 15 12 9 6 15"></polyline>
                                 </svg>
                                 <span class="upvote-count">{{ request.upvotesCount }}</span>
@@ -736,7 +700,7 @@
                         </form>
                     {% else %}
                         <a href="{{ path('app_login') }}" class="btn-upvote" title="Connectez-vous pour voter">
-                            <svg class="upvote-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="upvote-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="18 15 12 9 6 15"></polyline>
                             </svg>
                             <span class="upvote-count">{{ request.upvotesCount }}</span>
@@ -751,11 +715,11 @@
                         <h2 class="request-title">{{ request.title }}</h2>
 
                         {% if request.status == 'PENDING' %}
-                            <span class="status-badge pending">⏳ En attente</span>
+                            <span class="status-badge pending">En attente</span>
                         {% elseif request.status == 'APPROVED' %}
-                            <span class="status-badge approved">✅ Validé</span>
+                            <span class="status-badge approved">Validé</span>
                         {% elseif request.status == 'REJECTED' %}
-                            <span class="status-badge rejected">❌ Non retenu</span>
+                            <span class="status-badge rejected">Non retenu</span>
                         {% endif %}
                     </div>
 
@@ -809,13 +773,12 @@
             </article>
         {% else %}
             <div class="empty-state">
-                <div class="empty-state-icon">🎮</div>
                 <h3 class="empty-state-title">Aucune demande trouvée</h3>
                 <p class="empty-state-desc">
                     {% if currentStatus %}
                         Il n'y a actuellement aucune proposition correspondant à ce filtre.
                     {% else %}
-                        Soyez le premier à proposer un jeu à intégrer à la plateforme !
+                        Soyez le premier à proposer un jeu à intégrer à la plateforme.
                     {% endif %}
                 </p>
                 {% if app.user and canSubmit %}
@@ -834,7 +797,6 @@
         <div class="modal-window">
             <div class="modal-header">
                 <div class="modal-title">
-                    <span>🎮</span>
                     <span>Proposer un nouveau jeu</span>
                 </div>
                 <button type="button" class="btn-close-modal" id="btn-close-modal" aria-label="Fermer">✕</button>
@@ -859,8 +821,8 @@
                     {{ form_errors(form.externalUrl, { 'attr': { 'class': 'form-error-msg' } }) }}
                 </div>
 
-                <div style="margin-top: 1.75rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
-                    <button type="button" class="btn-pill" id="btn-cancel-modal" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; padding: 0.7rem 1.25rem; border-radius: 12px; cursor: pointer;">
+                <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="btn-secondary-modal" id="btn-cancel-modal">
                         Annuler
                     </button>
                     <button type="submit" class="btn-action-primary">

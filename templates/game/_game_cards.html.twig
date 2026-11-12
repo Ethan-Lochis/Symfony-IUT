@@ -7,13 +7,15 @@
             {% if game.coverUrl %}
                 <img src="{{ game.coverUrl }}" alt="{{ game.title }}" loading="lazy">
             {% else %}
-                <div class="game-placeholder-icon">🎮</div>
+                <div class="game-placeholder-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M6 12h4"/><path d="M8 10v4"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/></svg>
+                </div>
             {% endif %}
 
             <div class="game-badge-group">
                 {% if isInLibrary %}
                     <span class="game-badge game-badge-in-library" title="Présent dans votre bibliothèque">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         Possédé
                     </span>
                 {% endif %}
@@ -40,12 +42,12 @@
                                 {% elseif userGame.status == 'abandoned' %}Abandonné
                                 {% else %}{{ userGame.status }}{% endif %}
                             </span>
-                            <span style="font-size: 0.75rem; color: #94a3b8;">Dans votre profil</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Dans votre profil</span>
                         </div>
                     {% else %}
                         <form action="{{ path('app_user_game_toggle', {id: game.id}) }}" method="POST">
                             <button type="submit" class="btn-card-add">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="12" y1="5" x2="12" y2="19"></line>
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                 </svg>
@@ -57,7 +59,7 @@
 
                 <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn-card-view">
                     <span>Consulter les détails & succès</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
