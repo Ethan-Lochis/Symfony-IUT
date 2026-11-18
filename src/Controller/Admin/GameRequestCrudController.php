@@ -4,7 +4,6 @@ namespace App\Controller\Admin;
 
 use App\Entity\GameRequest;
 use App\Enum\GameRequestStatus;
-use App\Form\GameRequestActionType;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -155,10 +154,10 @@ class GameRequestCrudController extends AbstractCrudController
         string $flashType,
         string $flashMessageFormat
     ): Response {
-        $form = $this->createForm(GameRequestActionType::class);
-        $form->handleRequest($request);
+        /** @var GameRequest $gameRequest */
+        $gameRequest = $context->getEntity()->getInstance();
 
-        if (!$form->isSubmitted() || !$form->isValid()) {
+        if (!$this->isCsrfTokenValid('game_request_action_' . $gameRequest->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
 
             return $this->redirect($adminUrlGenerator
@@ -167,8 +166,6 @@ class GameRequestCrudController extends AbstractCrudController
                 ->generateUrl());
         }
 
-        /** @var GameRequest $gameRequest */
-        $gameRequest = $context->getEntity()->getInstance();
         $gameRequest->setStatus($targetStatus);
         $em->flush();
 

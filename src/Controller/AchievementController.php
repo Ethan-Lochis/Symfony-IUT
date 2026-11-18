@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Achievement;
+use App\Entity\User;
 use App\Entity\UserAchievement;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
@@ -11,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class AchievementController extends AbstractController
@@ -22,10 +24,9 @@ final class AchievementController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         UserAchievementRepository $userAchievementRepository,
-        UserGameRepository $userGameRepository
+        UserGameRepository $userGameRepository,
+        #[CurrentUser] User $user
     ): Response {
-        /** @var \App\Entity\User $user */
-        $user = $this->getUser();
         $game = $achievement->getGame();
 
         $submittedToken = $request->getPayload()->getString('_token');

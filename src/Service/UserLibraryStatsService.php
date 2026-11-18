@@ -32,65 +32,7 @@ final readonly class UserLibraryStatsService
      */
     public function getLibraryOverview(User $user): array
     {
-        $data = $this->buildUserProgressData($user);
-
-        return [
-            'userGames' => $data['userGames'],
-            'gameStats' => $data['gameStats'],
-            'statusCounts' => $data['statusCounts'],
-        ];
-    }
-
-    /**
-     * Returns aggregated progression KPIs for the user's profile page.
-     *
-     * @return array{
-     *     totalGames: int,
-     *     totalAchievementsUnlocked: int,
-     *     totalAchievementsPossible: int,
-     *     completed100PercentGames: int,
-     *     globalCompletionPercent: int,
-     * }
-     */
-    public function getProfileStats(User $user): array
-    {
-        $data = $this->buildUserProgressData($user);
-
-        return [
-            'totalGames' => $data['totalGames'],
-            'totalAchievementsUnlocked' => $data['totalAchievementsUnlocked'],
-            'totalAchievementsPossible' => $data['totalAchievementsPossible'],
-            'completed100PercentGames' => $data['completed100PercentGames'],
-            'globalCompletionPercent' => $data['globalCompletionPercent'],
-        ];
-    }
-
-    /**
-     * @return array{
-     *     userGames: UserGame[],
-     *     gameStats: array<int, array{total: int, unlocked: int, percent: int}>,
-     *     statusCounts: array{all: int, backlog: int, in_progress: int, completed: int, abandoned: int},
-     *     totalGames: int,
-     *     totalAchievementsUnlocked: int,
-     *     totalAchievementsPossible: int,
-     *     completed100PercentGames: int,
-     *     globalCompletionPercent: int,
-     * }
-     */
-    private function buildUserProgressData(User $user): array
-    {
-        $userGames = $this->userGameRepository->findByUserWithGame($user);
-
-        $gameIds = [];
-        foreach ($userGames as $ug) {
-            $gameId = $ug->getGame()?->getId();
-            if ($gameId !== null) {
-                $gameIds[] = $gameId;
-            }
-        }
-
-        $totalByGame = $this->achievementRepository->countGroupedByGameIds($gameIds);
-        $unlockedByGame = $this->userAchievementRepository->countUnlockedGroupedByGameForUser($user, $gameIds);
+        ['userGames' => $userGames, 'totalByGame' => $totalByGame, 'unlockedByGame' => $unlockedByGame] = $this->loadUserGameAchievementCounts($user);
 
         $statusCounts = [
             'all' => count($userGames),
@@ -101,8 +43,6 @@ final readonly class UserLibraryStatsService
         ];
 
         $gameStats = [];
-        $totalAchievementsPossible = 0;
-        $completed100PercentGames = 0;
 
         foreach ($userGames as $ug) {
             $status = $ug->getStatus()->value;
@@ -123,6 +63,36 @@ final readonly class UserLibraryStatsService
                 'unlocked' => $unlocked,
                 'percent' => $total > 0 ? (int) round(($unlocked / $total) * 100) : 0,
             ];
+        }
+
+        return [
+            'userGames' => $userGames,
+            'gameStats' => $gameStats,
+            'statusCounts' => $statusCounts,
+        ];
+    }
+
+    /**
+     * Returns aggregated progression KPIs for the user's profile page.
+     *
+     * @return array{
+     *     totalGames: int,
+     *     totalAchievementsUnlocked: int,
+     *     totalAchievementsPossible: int,
+     *     completed100PercentGames: int,
+     *     globalCompletionPercent: int,
+     * }
+     */
+    public function getProfileStats(User $user): array
+    {
+        ['userGames' => $userGames, 'gameIds' => $gameIds, 'totalByGame' => $totalByGame, 'unlockedByGame' => $unlockedByGame] = $this->loadUserGameAchievementCounts($user);
+
+        $totalAchievementsPossible = 0;
+        $completed100PercentGames = 0;
+
+        foreach ($gameIds as $gameId) {
+            $total = $totalByGame[$gameId] ?? 0;
+            $unlocked = $unlockedByGame[$gameId] ?? 0;
 
             $totalAchievementsPossible += $total;
             if ($total > 0 && $unlocked === $total) {
@@ -136,14 +106,39 @@ final readonly class UserLibraryStatsService
             : 0;
 
         return [
-            'userGames' => $userGames,
-            'gameStats' => $gameStats,
-            'statusCounts' => $statusCounts,
             'totalGames' => count($userGames),
             'totalAchievementsUnlocked' => $totalAchievementsUnlocked,
             'totalAchievementsPossible' => $totalAchievementsPossible,
             'completed100PercentGames' => $completed100PercentGames,
             'globalCompletionPercent' => $globalCompletionPercent,
+        ];
+    }
+
+    /**
+     * @return array{
+     *     userGames: UserGame[],
+     *     gameIds: int[],
+     *     totalByGame: array<int, int>,
+     *     unlockedByGame: array<int, int>,
+     * }
+     */
+    private function loadUserGameAchievementCounts(User $user): array
+    {
+        $userGames = $this->userGameRepository->findByUserWithGame($user);
+
+        $gameIds = [];
+        foreach ($userGames as $ug) {
+            $gameId = $ug->getGame()?->getId();
+            if ($gameId !== null) {
+                $gameIds[] = $gameId;
+            }
+        }
+
+        return [
+            'userGames' => $userGames,
+            'gameIds' => $gameIds,
+            'totalByGame' => $this->achievementRepository->countGroupedByGameIds($gameIds),
+            'unlockedByGame' => $this->userAchievementRepository->countUnlockedGroupedByGameForUser($user, $gameIds),
         ];
     }
 }

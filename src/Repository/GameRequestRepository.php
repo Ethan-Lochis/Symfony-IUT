@@ -3,8 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\GameRequest;
+use App\Entity\User;
 use App\Enum\GameRequestStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -18,15 +20,16 @@ class GameRequestRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return GameRequest[]
+     * @return Paginator<GameRequest>
      */
-    public function findWallRequests(?string $status = null, string $sortBy = 'popular'): array
+    public function findWallRequests(?string $status = null, string $sortBy = 'popular', int $page = 1, int $limit = 12): Paginator
     {
+        $page = max(1, $page);
+        $limit = max(1, $limit);
+
         $qb = $this->createQueryBuilder('gr')
             ->leftJoin('gr.requestedBy', 'u')
-            ->addSelect('u')
-            ->leftJoin('gr.upvoters', 'up')
-            ->addSelect('up');
+            ->addSelect('u');
 
         $statusEnum = $status ? GameRequestStatus::tryFrom($status) : null;
         if ($statusEnum !== null) {
@@ -39,16 +42,42 @@ class GameRequestRepository extends ServiceEntityRepository
         } else {
             // Par défaut : les plus populaires en premier, puis les plus récents
             $qb->orderBy('gr.upvotesCount', 'DESC')
-            ->addOrderBy('gr.createdAt', 'DESC');
+                ->addOrderBy('gr.createdAt', 'DESC');
         }
 
-        return $qb->getQuery()->getResult();
+        $qb->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+
+        return new Paginator($qb->getQuery(), fetchJoinCollection: false);
+    }
+
+    /**
+     * @param int[] $requestIds
+     * @return int[]
+     */
+    public function findUpvotedRequestIdsByUser(User $user, array $requestIds): array
+    {
+        if ($requestIds === []) {
+            return [];
+        }
+
+        $ids = $this->createQueryBuilder('gr')
+            ->select('gr.id')
+            ->innerJoin('gr.upvoters', 'up')
+            ->andWhere('up = :user')
+            ->andWhere('gr.id IN (:ids)')
+            ->setParameter('user', $user)
+            ->setParameter('ids', $requestIds)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_map('intval', $ids);
     }
 
     /**
      * Compte le nombre de demandes en attente pour un utilisateur donné
      */
-    public function countPendingByUser(\App\Entity\User $user): int
+    public function countPendingByUser(User $user): int
     {
         return (int) $this->createQueryBuilder('gr')
             ->select('COUNT(gr.id)')
