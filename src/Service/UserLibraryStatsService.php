@@ -50,7 +50,7 @@ final readonly class UserLibraryStatsService
                 $statusCounts[$status]++;
             }
 
-            $gameId = $ug->getGame()?->getId();
+            $gameId = $ug->getGame()->getId();
             if ($gameId === null) {
                 continue;
             }
@@ -128,7 +128,7 @@ final readonly class UserLibraryStatsService
 
         $gameIds = [];
         foreach ($userGames as $ug) {
-            $gameId = $ug->getGame()?->getId();
+            $gameId = $ug->getGame()->getId();
             if ($gameId !== null) {
                 $gameIds[] = $gameId;
             }

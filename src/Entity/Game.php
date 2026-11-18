@@ -66,6 +66,7 @@ class Game
 
     public function __construct()
     {
+        $this->createdAt = new \DateTimeImmutable();
         $this->games = new ArrayCollection();
         $this->achievements = new ArrayCollection();
         $this->userGames = new ArrayCollection();
