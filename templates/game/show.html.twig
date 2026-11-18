@@ -18,7 +18,7 @@
                 <div class="flash-alert flash-{{ label }}">
                     {% if label == 'success' %}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    {% elseif label == 'error' %}
+                    {% elseif label == 'error' or label == 'danger' %}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                     {% else %}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -110,18 +110,19 @@
                             <div class="library-card-content">
                                 <div class="library-status-block">
                                     <span class="library-label">Statut :</span>
-                                    {{ form_start(statusForm, {attr: {class: 'status-form'}}) }}
+                                    <form method="post" action="{{ path('app_user_game_status', {id: game.id}) }}" class="status-form">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('user_game_status_' ~ game.id) }}">
                                         <div class="status-select-wrapper">
                                             <span class="status-indicator-dot status-{{ userGame.status.value }}"></span>
-                                            {{ form_widget(statusForm.status, {
-                                                attr: {
-                                                    class: 'status-select',
-                                                    onchange: 'this.form.submit()',
-                                                    'aria-label': 'Statut du jeu'
-                                                }
-                                            }) }}
+                                            <select name="status" class="status-select" onchange="this.form.submit()" aria-label="Statut du jeu">
+                                                {% for statusOption in enum('App\\Enum\\UserGameStatus').cases() %}
+                                                    <option value="{{ statusOption.value }}"{% if userGame.status == statusOption %} selected{% endif %}>
+                                                        {{ statusOption.label() }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
                                         </div>
-                                    {{ form_end(statusForm) }}
+                                    </form>
                                 </div>
 
                                 <form method="post" action="{{ path('app_user_game_toggle', {id: game.id}) }}" onsubmit="return confirm('Retirer ce jeu de votre bibliothèque ?');">

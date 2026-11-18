@@ -5,13 +5,9 @@ namespace App\Controller;
 use App\Controller\Trait\SafeRedirectTrait;
 use App\Entity\Game;
 use App\Entity\User;
-use App\Entity\UserGame;
 use App\Enum\UserGameStatus;
-use App\Form\UserGameStatusType;
-use App\Repository\UserGameRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\UserLibraryService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,64 +23,39 @@ final class UserGameController extends AbstractController
     public function toggle(
         Game $game,
         Request $request,
-        EntityManagerInterface $em,
-        UserGameRepository $userGameRepository,
+        UserLibraryService $userLibraryService,
         #[CurrentUser] User $user
     ): Response {
-        $submittedToken = (string) $request->request->get('_token');
+        $submittedToken = $request->getPayload()->getString('_token');
 
         if (!$this->isCsrfTokenValid('user_game_toggle_' . $game->getId(), $submittedToken)) {
-            if ($request->isXmlHttpRequest()) {
-                return new JsonResponse([
-                    'success' => false,
-                    'message' => 'Action non autorisée (jeton CSRF invalide).',
-                ], Response::HTTP_BAD_REQUEST);
-            }
-
-            $this->addFlash('error', 'Action non autorisée (jeton CSRF invalide).');
-
-            return $this->redirectToSafeReferer($request, $game);
+            return $this->respondInvalidCsrf(
+                $request,
+                'app_game_show',
+                ['id' => $game->getId()],
+                useReferer: true,
+            );
         }
 
-        // 1. Vérifier si le jeu est déjà dans la bibliothèque
-        $existing = $userGameRepository->findOneBy([
-            'user' => $user,
-            'game' => $game,
-        ]);
+        $result = $userLibraryService->toggleGame($user, $game);
+        $inLibrary = $result['inLibrary'];
+        $status = $result['status'];
+        $message = $inLibrary ? 'Jeu ajouté à votre bibliothèque !' : 'Jeu retiré de votre bibliothèque.';
 
-        if (!$existing) {
-            // 2. Si non présent : on l'ajoute (status 'backlog' et addedAt sont gérés par le constructeur)
-            $userGame = new UserGame();
-            $userGame->setUser($user);
-            $userGame->setGame($game);
-            $em->persist($userGame);
-            $inLibrary = true;
-            $status = $userGame->getStatus()->value;
-            $message = 'Jeu ajouté à votre bibliothèque !';
-        } else {
-            // 3. Si déjà présent : on le retire
-            $em->remove($existing);
-            $inLibrary = false;
-            $status = null;
-            $message = 'Jeu retiré de votre bibliothèque.';
-        }
-
-        $em->flush();
-
-        if ($request->isXmlHttpRequest()) {
-            return new JsonResponse([
-                'success' => true,
+        return $this->respondToAction(
+            $request,
+            true,
+            $message,
+            $inLibrary ? 'success' : 'info',
+            'app_game_show',
+            ['id' => $game->getId()],
+            [
                 'inLibrary' => $inLibrary,
-                'status' => $status,
-                'statusLabel' => $inLibrary ? UserGameStatus::BACKLOG->shortLabel() : null,
-                'message' => $message,
-            ]);
-        }
-
-        $this->addFlash($inLibrary ? 'success' : 'info', $message);
-
-        // 4. Redirection vers la page précédente si sûre et existante, sinon vers la page du jeu
-        return $this->redirectToSafeReferer($request, $game);
+                'status' => $status?->value,
+                'statusLabel' => $status?->shortLabel(),
+            ],
+            useReferer: true,
+        );
     }
 
     #[Route('/game/{id}/status', name: 'app_user_game_status', methods: ['POST'])]
@@ -92,35 +63,31 @@ final class UserGameController extends AbstractController
     public function status(
         Game $game,
         Request $request,
-        EntityManagerInterface $em,
-        UserGameRepository $userGameRepository,
+        UserLibraryService $userLibraryService,
         #[CurrentUser] User $user
     ): Response {
-        $userGame = $userGameRepository->findOneBy([
-            'user' => $user,
-            'game' => $game,
-        ]);
+        $submittedToken = $request->getPayload()->getString('_token');
 
-        if (!$userGame) {
-            $this->addFlash('error', "Ce jeu n'est pas dans votre bibliothèque.");
+        if (!$this->isCsrfTokenValid('user_game_status_' . $game->getId(), $submittedToken)) {
+            $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
 
-            return $this->redirectToRoute('app_game_show', [
-                'id' => $game->getId(),
-            ]);
+            return $this->redirectToSafeReferer($request, 'app_game_show', ['id' => $game->getId()]);
         }
 
-        $form = $this->createForm(UserGameStatusType::class, $userGame);
-        $form->handleRequest($request);
+        $status = UserGameStatus::tryFrom($request->getPayload()->getString('status'));
+        if ($status === null) {
+            $this->addFlash('danger', 'Statut invalide.');
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->flush();
+            return $this->redirectToSafeReferer($request, 'app_game_show', ['id' => $game->getId()]);
+        }
+
+        try {
+            $userLibraryService->updateStatus($user, $game, $status);
             $this->addFlash('success', 'Statut du jeu mis à jour !');
-        } else {
-            $this->addFlash('error', 'Statut ou jeton CSRF invalide.');
+        } catch (\DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
         }
 
-        return $this->redirectToRoute('app_game_show', [
-            'id' => $game->getId(),
-        ]);
+        return $this->redirectToSafeReferer($request, 'app_game_show', ['id' => $game->getId()]);
     }
 }

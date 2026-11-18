@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DashboardController extends AbstractDashboardController
 {
     public function __construct(
-        private readonly ?GameRequestRepository $gameRequestRepository = null
+        private readonly GameRequestRepository $gameRequestRepository
     ) {
     }
 
@@ -42,7 +42,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(AchievementCrudController::class, 'Succès', 'fas fa-trophy');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fas fa-users');
 
-        $pendingCount = $this->gameRequestRepository ? $this->gameRequestRepository->countPendingTotal() : 0;
+        $pendingCount = $this->gameRequestRepository->countPendingTotal();
         $requestItem = MenuItem::linkTo(GameRequestCrudController::class, 'Demandes de jeux', 'fas fa-lightbulb');
         if ($pendingCount > 0) {
             $requestItem->setBadge((string) $pendingCount, 'warning');
