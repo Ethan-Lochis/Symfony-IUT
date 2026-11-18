@@ -23,6 +23,11 @@ final class AchievementController extends AbstractController
         #[CurrentUser] User $user
     ): Response {
         $game = $achievement->getGame();
+        if ($game === null || $game->getId() === null) {
+            $this->addFlash('danger', "Ce succès n'est associé à aucun jeu.");
+
+            return $this->redirectToRoute('app_home');
+        }
 
         $submittedToken = $request->getPayload()->getString('_token');
         if (!$this->isCsrfTokenValid('achievement_unlock_' . $achievement->getId(), $submittedToken)) {

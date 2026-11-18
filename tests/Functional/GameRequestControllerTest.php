@@ -97,9 +97,16 @@ final class GameRequestControllerTest extends DatabaseTestCase
         $gr = $this->createGameRequest($owner, 'To Delete');
         $grId = $gr->getId();
 
-        // Non-owner cannot delete
+        // Non-owner cannot delete even with a valid CSRF token -> 403
         $this->client->loginUser($other);
-        $this->client->request('POST', '/game-requests/' . $grId . '/delete', ['_token' => 'anything']);
+        $this->client->request('GET', '/game-requests');
+        $request = $this->client->getRequest();
+        $container = $this->client->getContainer();
+        $container->get('request_stack')->push($request);
+        $otherToken = $container->get('security.csrf.token_manager')->getToken('delete_request_' . $grId)->getValue();
+        $request->getSession()->save();
+
+        $this->client->request('POST', '/game-requests/' . $grId . '/delete', ['_token' => $otherToken]);
         self::assertResponseStatusCodeSame(403);
 
         // Owner can delete with valid CSRF

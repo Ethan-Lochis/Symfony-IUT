@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -55,5 +56,15 @@ class UserCrudController extends AbstractCrudController
             DateTimeField::new('inactivatedAt', 'Désactivé le')->hideOnIndex(),
             DateTimeField::new('deletedAt', 'Supprimé le')->hideOnIndex(),
         ];
+    }
+
+    public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        if (!$entityInstance instanceof User) {
+            return;
+        }
+
+        $entityInstance->softDelete();
+        $entityManager->flush();
     }
 }
