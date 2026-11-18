@@ -116,7 +116,7 @@
                                     <span class="library-label">Statut :</span>
                                     {{ form_start(statusForm, {attr: {class: 'status-form'}}) }}
                                         <div class="status-select-wrapper">
-                                            <span class="status-indicator-dot status-{{ userGame.status }}"></span>
+                                            <span class="status-indicator-dot status-{{ userGame.status.value }}"></span>
                                             {{ form_widget(statusForm.status, {
                                                 attr: {
                                                     class: 'status-select',
@@ -211,7 +211,6 @@
                 </div>
             </div>
 
-            {% set unlockCsrfToken = (app.user and userGame) ? csrf_token('achievement_unlock') : null %}
             <div class="achievements-grid" id="achievements-container">
                 {% for achievement in game.achievements %}
                     {% set isUnlocked = achievement.id in unlockedAchievementIds %}
@@ -257,7 +256,7 @@
                                 <div class="achievement-footer">
                                     {% if userGame %}
                                         <form method="post" action="{{ path('app_achievement_unlock', {id: achievement.id}) }}">
-                                            <input type="hidden" name="_token" value="{{ unlockCsrfToken }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('achievement_unlock_' ~ achievement.id) }}">
                                             {% if isUnlocked %}
                                                 <button type="submit" class="btn-toggle-unlock btn-status-unlocked" title="Cliquer pour verrouiller à nouveau">
                                                     <span class="btn-text-unlocked">

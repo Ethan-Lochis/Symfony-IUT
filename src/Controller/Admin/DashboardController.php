@@ -38,7 +38,6 @@ class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
-        // yield MenuItem::linkToDashboard('Accueil', 'fa fa-home');
         yield MenuItem::linkTo(GameCrudController::class, 'Jeux', 'fas fa-gamepad');
         yield MenuItem::linkTo(AchievementCrudController::class, 'Succès', 'fas fa-trophy');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fas fa-users');

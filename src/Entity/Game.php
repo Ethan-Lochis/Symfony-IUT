@@ -43,6 +43,7 @@ class Game
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'games')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?self $parentGame = null;
 
     /**
@@ -60,7 +61,7 @@ class Game
     /**
      * @var Collection<int, UserGame>
      */
-    #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'game')]
+    #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'game', cascade: ['remove'], orphanRemoval: true)]
     private Collection $userGames;
 
     public function __construct()

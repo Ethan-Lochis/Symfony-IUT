@@ -30,18 +30,22 @@ final class GameController extends AbstractController
         $totalItems = count($paginator);
         $totalPages = (int) ceil($totalItems / $limit);
         $hasMore = $page < $totalPages;
+        $games = iterator_to_array($paginator);
 
         $user = $this->getUser();
         $userGamesByGameId = [];
         $toggleForms = [];
 
-        if ($user instanceof User) {
-            $userGames = $userGameRepository->findBy(['user' => $user]);
+        if ($user instanceof User && !empty($games)) {
+            $userGames = $userGameRepository->findBy([
+                'user' => $user,
+                'game' => $games,
+            ]);
             foreach ($userGames as $ug) {
                 $userGamesByGameId[$ug->getGame()->getId()] = $ug;
             }
 
-            foreach ($paginator as $game) {
+            foreach ($games as $game) {
                 if (!isset($userGamesByGameId[$game->getId()])) {
                     $toggleForms[$game->getId()] = $this->createForm(UserGameToggleType::class, null, [
                         'action' => $this->generateUrl('app_user_game_toggle', ['id' => $game->getId()]),
@@ -53,7 +57,7 @@ final class GameController extends AbstractController
         // Si requête AJAX pour le scroll infini
         if ($request->query->getBoolean('ajax') || $request->isXmlHttpRequest()) {
             return $this->render('game/_game_cards.html.twig', [
-                'games' => $paginator,
+                'games' => $games,
                 'userGamesByGameId' => $userGamesByGameId,
                 'toggleForms' => $toggleForms,
                 'hasMore' => $hasMore,
@@ -63,7 +67,7 @@ final class GameController extends AbstractController
         }
 
         return $this->render('game/index.html.twig', [
-            'games' => $paginator,
+            'games' => $games,
             'userGamesByGameId' => $userGamesByGameId,
             'toggleForms' => $toggleForms,
             'search' => $search,
@@ -104,13 +108,16 @@ final class GameController extends AbstractController
             }
 
             // Récupère les IDs des succès débloqués par l'utilisateur connecté pour ce jeu
-            $userAchievements = $userAchievementRepository->findBy([
-                'user' => $user,
-                'achievement' => $game->getAchievements()->toArray(),
-            ]);
+            $achievements = $game->getAchievements();
+            if (!$achievements->isEmpty()) {
+                $userAchievements = $userAchievementRepository->findBy([
+                    'user' => $user,
+                    'achievement' => $achievements->toArray(),
+                ]);
 
-            foreach ($userAchievements as $userAchievement) {
-                $unlockedAchievementIds[] = $userAchievement->getAchievement()->getId();
+                foreach ($userAchievements as $userAchievement) {
+                    $unlockedAchievementIds[] = $userAchievement->getAchievement()->getId();
+                }
             }
         }
 

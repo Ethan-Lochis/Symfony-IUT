@@ -9,9 +9,6 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
-use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\Url;
 
 class GameRequestType extends AbstractType
 {
@@ -26,17 +23,6 @@ class GameRequestType extends AbstractType
                     'autocomplete' => 'off',
                     'maxlength' => 255,
                 ],
-                'constraints' => [
-                    new NotBlank(
-                        message: 'Veuillez renseigner le titre du jeu.'
-                    ),
-                    new Length(
-                        min: 2,
-                        max: 255,
-                        minMessage: 'Le titre doit contenir au moins {{ limit }} caractères.',
-                        maxMessage: 'Le titre ne peut pas dépasser {{ limit }} caractères.'
-                    ),
-                ],
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Pourquoi ce jeu ? (Optionnel)',
@@ -46,12 +32,6 @@ class GameRequestType extends AbstractType
                     'rows' => 4,
                     'class' => 'form-control-custom',
                 ],
-                'constraints' => [
-                    new Length(
-                        max: 2000,
-                        maxMessage: 'La description ne peut pas dépasser {{ limit }} caractères.'
-                    ),
-                ],
             ])
             ->add('externalUrl', UrlType::class, [
                 'label' => 'Lien de référence (Steam, IGDB, site officiel - Optionnel)',
@@ -59,15 +39,6 @@ class GameRequestType extends AbstractType
                 'attr' => [
                     'placeholder' => 'https://store.steampowered.com/app/...',
                     'class' => 'form-control-custom',
-                ],
-                'constraints' => [
-                    new Length(
-                        max: 255,
-                        maxMessage: 'Le lien ne peut pas dépasser {{ limit }} caractères.'
-                    ),
-                    new Url(
-                        message: 'Veuillez saisir une URL valide (commençant par http:// ou https://).'
-                    ),
                 ],
             ]);
     }

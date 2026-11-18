@@ -29,7 +29,7 @@ final class AchievementController extends AbstractController
         $game = $achievement->getGame();
 
         $submittedToken = $request->getPayload()->getString('_token');
-        if (!$this->isCsrfTokenValid('achievement_unlock', $submittedToken)) {
+        if (!$this->isCsrfTokenValid('achievement_unlock_' . $achievement->getId(), $submittedToken)) {
             $this->addFlash('error', 'Action non autorisée (jeton CSRF invalide).');
 
             return $this->redirectToRoute('app_game_show', [

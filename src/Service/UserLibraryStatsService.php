@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\User;
+use App\Enum\UserGameStatus;
 use App\Entity\UserGame;
 use App\Repository\AchievementRepository;
 use App\Repository\UserAchievementRepository;
@@ -93,10 +94,10 @@ final readonly class UserLibraryStatsService
 
         $statusCounts = [
             'all' => count($userGames),
-            UserGame::STATUS_BACKLOG => 0,
-            UserGame::STATUS_IN_PROGRESS => 0,
-            UserGame::STATUS_COMPLETED => 0,
-            UserGame::STATUS_ABANDONED => 0,
+            UserGameStatus::BACKLOG->value => 0,
+            UserGameStatus::IN_PROGRESS->value => 0,
+            UserGameStatus::COMPLETED->value => 0,
+            UserGameStatus::ABANDONED->value => 0,
         ];
 
         $gameStats = [];
@@ -104,7 +105,7 @@ final readonly class UserLibraryStatsService
         $completed100PercentGames = 0;
 
         foreach ($userGames as $ug) {
-            $status = $ug->getStatus() ?? UserGame::STATUS_BACKLOG;
+            $status = $ug->getStatus()->value;
             if (isset($statusCounts[$status])) {
                 $statusCounts[$status]++;
             }

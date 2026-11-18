@@ -34,13 +34,14 @@
                 {% if app.user %}
                     {% if isInLibrary %}
                         <div class="library-status-pill">
+                            {% set status = userGame.status.value %}
                             <span>
-                                <span class="status-dot status-{{ userGame.status }}"></span>
-                                {% if userGame.status == 'backlog' %}À faire
-                                {% elseif userGame.status == 'in_progress' %}En cours
-                                {% elseif userGame.status == 'completed' %}Terminé
-                                {% elseif userGame.status == 'abandoned' %}Abandonné
-                                {% else %}{{ userGame.status }}{% endif %}
+                                <span class="status-dot status-{{ status }}"></span>
+                                {% if status == 'backlog' %}À faire
+                                {% elseif status == 'in_progress' %}En cours
+                                {% elseif status == 'completed' %}Terminé
+                                {% elseif status == 'abandoned' %}Abandonné
+                                {% else %}{{ status }}{% endif %}
                             </span>
                             <span style="font-size: 0.75rem; color: var(--text-muted);">Dans votre profil</span>
                         </div>

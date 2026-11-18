@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\GameRequest;
 use App\Entity\User;
+use App\Enum\GameRequestStatus;
 use App\Form\GameRequestType;
 use App\Repository\GameRequestRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,8 +33,8 @@ final class GameRequestController extends AbstractController
             $sort = 'popular';
         }
 
-        $status = $request->query->get('status', null);
-        if ($status && !in_array($status, [GameRequest::STATUS_PENDING, GameRequest::STATUS_APPROVED, GameRequest::STATUS_REJECTED], true)) {
+        $status = $request->query->get('status');
+        if ($status !== null && GameRequestStatus::tryFrom((string) $status) === null) {
             $status = null;
         }
 
@@ -61,7 +62,7 @@ final class GameRequestController extends AbstractController
 
                 if ($form->isValid()) {
                     $newGameRequest->setRequestedBy($user);
-                    $newGameRequest->setStatus(GameRequest::STATUS_PENDING);
+                    $newGameRequest->setStatus(GameRequestStatus::PENDING);
                     // Auto-vote du créateur (+1 par défaut)
                     $newGameRequest->addUpvoter($user);
 
@@ -111,7 +112,7 @@ final class GameRequestController extends AbstractController
         }
 
         
-        if ($gameRequest->getStatus() !== GameRequest::STATUS_PENDING) {
+        if ($gameRequest->getStatus() !== GameRequestStatus::PENDING) {
             if ($request->isXmlHttpRequest() || str_contains($request->headers->get('Accept', ''), 'application/json')) {
                 return new JsonResponse(['error' => 'Les votes sont clos pour cette demande.'], Response::HTTP_BAD_REQUEST);
             }
@@ -156,7 +157,7 @@ final class GameRequestController extends AbstractController
             throw $this->createAccessDeniedException('Vous ne pouvez pas supprimer cette proposition.');
         }
 
-        if ($gameRequest->getStatus() !== GameRequest::STATUS_PENDING) {
+        if ($gameRequest->getStatus() !== GameRequestStatus::PENDING) {
             $this->addFlash('warning', 'Seules les demandes en attente peuvent être retirées.');
 
             return $this->redirectToRoute('app_game_request_index');

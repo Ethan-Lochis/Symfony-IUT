@@ -19,7 +19,7 @@ class UserAchievement
     private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'userAchievements')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Achievement $achievement = null;
 
     #[ORM\Column]

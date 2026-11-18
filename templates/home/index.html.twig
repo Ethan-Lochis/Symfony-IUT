@@ -72,7 +72,7 @@
                     {% for userGame in userGames %}
                         {% set game = userGame.game %}
                         {% set stats = gameStats[game.id] is defined ? gameStats[game.id] : {'total': 0, 'unlocked': 0, 'percent': 0} %}
-                        {% set status = userGame.status ?? 'backlog' %}
+                        {% set status = userGame.status.value ?? 'backlog' %}
 
                         <div class="user-game-card" data-status="{{ status }}">
                             <div class="card-cover-wrap">
