@@ -31,8 +31,8 @@ class Achievement
     #[Assert\Url(message: 'L\'URL de l\'icône doit être une URL valide.')]
     private ?string $iconUrl = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?bool $isSecret = null;
+    #[ORM\Column]
+    private bool $isSecret = false;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -95,12 +95,12 @@ class Achievement
         return $this;
     }
 
-    public function isSecret(): ?bool
+    public function isSecret(): bool
     {
         return $this->isSecret;
     }
 
-    public function setIsSecret(?bool $isSecret): static
+    public function setIsSecret(bool $isSecret): static
     {
         $this->isSecret = $isSecret;
 

@@ -28,12 +28,8 @@
             {% endfor %}
         {% endfor %}
 
-        {% set referer = app.request.headers.get('referer') %}
-        {% set is_internal_referer = referer and (app.request.host in referer) and (app.request.pathInfo not in referer) %}
-        {% set back_url = is_internal_referer ? referer : path('app_home') %}
-
         <nav class="back-nav">
-            <a href="{{ back_url }}" class="back-link" id="btn-back">
+            <a href="{{ path('app_home') }}" class="back-link" id="btn-back">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m15 18-6-6 6-6"/>
                 </svg>
@@ -128,7 +124,8 @@
                                     {{ form_end(statusForm) }}
                                 </div>
 
-                                {{ form_start(toggleForm, {attr: {onsubmit: "return confirm('Retirer ce jeu de votre bibliothèque ?');"}}) }}
+                                <form method="post" action="{{ path('app_user_game_toggle', {id: game.id}) }}" onsubmit="return confirm('Retirer ce jeu de votre bibliothèque ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('user_game_toggle_' ~ game.id) }}">
                                     <button type="submit" class="btn-library-toggle btn-library-remove" title="Retirer de ma bibliothèque">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="3 6 5 6 21 6"></polyline>
@@ -136,11 +133,12 @@
                                         </svg>
                                         <span>Retirer</span>
                                     </button>
-                                {{ form_end(toggleForm) }}
+                                </form>
                             </div>
                         {% else %}
                             <div class="library-card-empty">
-                                {{ form_start(toggleForm) }}
+                                <form method="post" action="{{ path('app_user_game_toggle', {id: game.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('user_game_toggle_' ~ game.id) }}">
                                     <button type="submit" class="btn-library-toggle btn-library-add">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                             <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -148,7 +146,7 @@
                                         </svg>
                                         <span>Ajouter à ma bibliothèque</span>
                                     </button>
-                                {{ form_end(toggleForm) }}
+                                </form>
                                 <span class="library-hint">Ajoutez ce jeu pour suivre votre progression et vos succès</span>
                             </div>
                         {% endif %}
@@ -244,8 +242,8 @@
                                 {% endif %}
                             </div>
 
-                            <p class="achievement-desc {% if achievement.isSecret and achievement.description is empty and not isUnlocked %}is-secret-masked{% endif %}">
-                                {% if achievement.isSecret and achievement.description is empty and not isUnlocked %}
+                            <p class="achievement-desc {% if achievement.isSecret and not isUnlocked %}is-secret-masked{% endif %}">
+                                {% if achievement.isSecret and not isUnlocked %}
                                     Succès secret masqué. Remplissez l'objectif secret pour le révéler.
                                 {% else %}
                                     {{ achievement.description }}
@@ -300,65 +298,6 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const container = document.getElementById("achievements-container");
-            const btnCard = document.getElementById("btn-view-card");
-            const btnList = document.getElementById("btn-view-list");
-
-            if (!container || !btnCard || !btnList) return;
-
-            const STORAGE_KEY = "compltd_achievement_view_mode";
-
-            function setView(mode) {
-                if (mode === "list") {
-                    container.classList.add("is-list-view");
-                    btnList.classList.add("active");
-                    btnCard.classList.remove("active");
-                    localStorage.setItem(STORAGE_KEY, "list");
-                } else {
-                    container.classList.remove("is-list-view");
-                    btnCard.classList.add("active");
-                    btnList.classList.remove("active");
-                    localStorage.setItem(STORAGE_KEY, "card");
-                }
-            }
-
-            // Charger la préférence sauvegardée
-            const savedView = localStorage.getItem(STORAGE_KEY);
-            if (savedView === "list") {
-                setView("list");
-            }
-
-            btnCard.addEventListener("click", () => setView("card"));
-            btnList.addEventListener("click", () => setView("list"));
-
-            // Gestion du retour vers la dernière page visitée
-            const backBtn = document.getElementById("btn-back");
-            if (backBtn) {
-                const STORAGE_KEY_BACK = "compltd_last_visited_page";
-                const ref = document.referrer;
-
-                // Mémoriser la page précédente si elle vient du même site et n'est pas la page du jeu actuel
-                if (ref && !ref.includes(window.location.pathname) && ref.startsWith(window.location.origin)) {
-                    sessionStorage.setItem(STORAGE_KEY_BACK, ref);
-                }
-
-                const savedBackUrl = sessionStorage.getItem(STORAGE_KEY_BACK);
-                if (savedBackUrl) {
-                    backBtn.setAttribute("href", savedBackUrl);
-                }
-
-                backBtn.addEventListener("click", (e) => {
-                    if (savedBackUrl) {
-                        e.preventDefault();
-                        window.location.href = savedBackUrl;
-                    } else if (window.history.length > 1 && ref && ref.startsWith(window.location.origin)) {
-                        e.preventDefault();
-                        window.history.back();
-                    }
-                });
-            }
-        });
-    </script>
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/game-show.js') }}"></script>
 {% endblock %}

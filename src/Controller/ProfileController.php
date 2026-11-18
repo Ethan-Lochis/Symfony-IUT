@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -24,11 +25,9 @@ final class ProfileController extends AbstractController
         EntityManagerInterface $em,
         UserLibraryStatsService $libraryStatsService,
         UserAchievementRepository $userAchievementRepository,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        #[CurrentUser] User $user
     ): Response {
-        /** @var User $user */
-        $user = $this->getUser();
-
         // 1. Formulaire de modification du profil (Pseudo)
         $profileForm = $this->createForm(ProfileEditType::class, $user);
         $profileForm->handleRequest($request);

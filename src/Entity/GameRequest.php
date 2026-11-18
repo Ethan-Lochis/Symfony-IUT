@@ -148,13 +148,6 @@ class GameRequest
         return $this->upvotesCount;
     }
 
-    public function setUpvotesCount(int $upvotesCount): static
-    {
-        $this->upvotesCount = $upvotesCount;
-
-        return $this;
-    }
-
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;

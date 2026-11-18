@@ -93,7 +93,7 @@
     {# Grille des demandes #}
     <div class="requests-grid">
         {% for request in gameRequests %}
-            {% set isUpvoted = app.user ? request.isUpvotedBy(app.user) : false %}
+            {% set isUpvoted = app.user ? request.id in upvotedRequestIds : false %}
             {% set isClosed = request.status.value != 'PENDING' %}
             <article class="request-card" id="request-card-{{ request.id }}">
                 {# Colonne d'upvote #}
@@ -201,18 +201,42 @@
                     {% endif %}
                 </p>
                 {% if app.user and canSubmit %}
-                    <button type="button" class="btn-action-primary" onclick="document.getElementById('btn-open-modal').click();">
+                    <button type="button" class="btn-action-primary" id="btn-open-modal-empty">
                         <span>Proposer le premier jeu</span>
                     </button>
                 {% endif %}
             </div>
         {% endfor %}
     </div>
+
+    {% if totalPages > 1 %}
+        <nav class="toolbar-wrapper" aria-label="Pagination des propositions" style="margin-top: 2rem; justify-content: center;">
+            <div class="filter-group">
+                {% if page > 1 %}
+                    <a href="{{ path('app_game_request_index', { sort: currentSort, status: currentStatus, page: page - 1 }) }}" class="filter-pill">
+                        <span>← Précédent</span>
+                    </a>
+                {% endif %}
+
+                {% for p in 1..totalPages %}
+                    <a href="{{ path('app_game_request_index', { sort: currentSort, status: currentStatus, page: p }) }}" class="filter-pill {% if p == page %}active{% endif %}">
+                        <span>{{ p }}</span>
+                    </a>
+                {% endfor %}
+
+                {% if page < totalPages %}
+                    <a href="{{ path('app_game_request_index', { sort: currentSort, status: currentStatus, page: page + 1 }) }}" class="filter-pill">
+                        <span>Suivant →</span>
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    {% endif %}
 </div>
 
 {# Modal de soumission d'une nouvelle demande #}
 {% if form is defined and form is not null %}
-    <div class="modal-backdrop" id="modal-new-request">
+    <div class="modal-backdrop" id="modal-new-request"{% if not form.vars.valid %} data-open-modal="true"{% endif %}>
         <div class="modal-window">
             <div class="modal-header">
                 <div class="modal-title">
@@ -221,7 +245,7 @@
                 <button type="button" class="btn-close-modal" id="btn-close-modal" aria-label="Fermer">✕</button>
             </div>
 
-            {{ form_start(form, { 'attr': { 'id': 'new-game-request-form' } }) }}
+            {{ form_start(form, { 'action': path('app_game_request_submit'), 'attr': { 'id': 'new-game-request-form' } }) }}
                 <div class="form-group-custom">
                     {{ form_label(form.title, null, { 'label_attr': { 'class': 'form-label-custom' } }) }}
                     {{ form_widget(form.title) }}
@@ -255,87 +279,6 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // 1. Modal Gestion
-            const modal = document.getElementById('modal-new-request');
-            const openBtn = document.getElementById('btn-open-modal');
-            const closeBtn = document.getElementById('btn-close-modal');
-            const cancelBtn = document.getElementById('btn-cancel-modal');
-
-            if (modal && openBtn) {
-                openBtn.addEventListener('click', () => {
-                    modal.classList.add('open');
-                });
-
-                const closeModal = () => modal.classList.remove('open');
-
-                if (closeBtn) closeBtn.addEventListener('click', closeModal);
-                if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) closeModal();
-                });
-
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && modal.classList.contains('open')) {
-                        closeModal();
-                    }
-                });
-
-                // Si le formulaire contient des erreurs après soumission, ré-ouvrir la modale
-                {% if form is defined and form is not null and not form.vars.valid %}
-                    modal.classList.add('open');
-                {% endif %}
-            }
-
-            // 2. Gestion asynchrone des upvotes (AJAX)
-            document.querySelectorAll('.vote-form').forEach(form => {
-                form.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-
-                    const button = form.querySelector('.btn-upvote');
-                    const countElem = form.querySelector('.upvote-count');
-                    const formData = new FormData(form);
-
-                    // Désactive temporairement le bouton pendant l'appel
-                    button.disabled = true;
-
-                    try {
-                        const response = await fetch(form.action, {
-                            method: 'POST',
-                            body: formData,
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'Accept': 'application/json'
-                            }
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            if (data.success) {
-                                countElem.textContent = data.upvotesCount;
-                                if (data.isUpvoted) {
-                                    button.classList.add('active');
-                                    button.title = 'Retirer mon vote';
-                                } else {
-                                    button.classList.remove('active');
-                                    button.title = 'Voter pour ce jeu';
-                                }
-                            }
-                        } else {
-                            // En cas d'erreur de session ou CSRF, recharger la page
-                            window.location.reload();
-                        }
-                    } catch (err) {
-                        console.error('Erreur lors du vote:', err);
-                        // Fallback soumission classique
-                        form.submit();
-                    } finally {
-                        button.disabled = false;
-                    }
-                });
-            });
-        });
-    </script>
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/game-request.js') }}"></script>
 {% endblock %}
