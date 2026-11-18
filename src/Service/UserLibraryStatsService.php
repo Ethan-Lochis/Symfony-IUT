@@ -89,7 +89,7 @@ final readonly class UserLibraryStatsService
         }
 
         $totalByGame = $this->achievementRepository->countGroupedByGameIds($gameIds);
-        $unlockedByGame = $this->userAchievementRepository->countUnlockedGroupedByGameForUser($user);
+        $unlockedByGame = $this->userAchievementRepository->countUnlockedGroupedByGameForUser($user, $gameIds);
 
         $statusCounts = [
             'all' => count($userGames),

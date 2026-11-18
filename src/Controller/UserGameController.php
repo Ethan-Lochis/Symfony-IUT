@@ -39,14 +39,7 @@ final class UserGameController extends AbstractController
 
             $this->addFlash('error', 'Action non autorisée (jeton CSRF invalide).');
 
-            $referer = $request->headers->get('referer');
-            if ($referer) {
-                return $this->redirect($referer);
-            }
-
-            return $this->redirectToRoute('app_game_show', [
-                'id' => $game->getId(),
-            ]);
+            return $this->redirectToSafeReferer($request, $game);
         }
 
         $user = $this->getAuthenticatedUser();
@@ -88,15 +81,8 @@ final class UserGameController extends AbstractController
 
         $this->addFlash($inLibrary ? 'success' : 'info', $message);
 
-        // 4. Redirection vers la page précédente si existante, sinon vers la page du jeu
-        $referer = $request->headers->get('referer');
-        if ($referer) {
-            return $this->redirect($referer);
-        }
-
-        return $this->redirectToRoute('app_game_show', [
-            'id' => $game->getId(),
-        ]);
+        // 4. Redirection vers la page précédente si sûre et existante, sinon vers la page du jeu
+        return $this->redirectToSafeReferer($request, $game);
     }
 
     #[Route('/game/{id}/status', name: 'app_user_game_status', methods: ['POST'])]
@@ -135,6 +121,54 @@ final class UserGameController extends AbstractController
         return $this->redirectToRoute('app_game_show', [
             'id' => $game->getId(),
         ]);
+    }
+
+    private function redirectToSafeReferer(Request $request, Game $game): Response
+    {
+        $referer = $request->headers->get('referer');
+
+        if (is_string($referer) && $this->isSafeRedirectUrl($referer, $request)) {
+            return $this->redirect(trim($referer));
+        }
+
+        return $this->redirectToRoute('app_game_show', [
+            'id' => $game->getId(),
+        ]);
+    }
+
+    private function isSafeRedirectUrl(string $url, Request $request): bool
+    {
+        $url = trim($url);
+        if ($url === '' || preg_match('/[\x00-\x1F\x7F]/', $url) === 1) {
+            return false;
+        }
+
+        // Chemin relatif : autoriser "/..." mais rejeter "//host" ou "/\host"
+        if (str_starts_with($url, '/')) {
+            return !str_starts_with($url, '//') && !str_starts_with($url, '/\\');
+        }
+
+        $parsed = parse_url($url);
+        if (!is_array($parsed) || isset($parsed['user']) || isset($parsed['pass'])) {
+            return false;
+        }
+
+        $scheme = strtolower($parsed['scheme'] ?? '');
+        $host = strtolower($parsed['host'] ?? '');
+
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return false;
+        }
+
+        if ($host !== strtolower($request->getHost())) {
+            return false;
+        }
+
+        if (isset($parsed['port']) && (int) $parsed['port'] !== (int) $request->getPort()) {
+            return false;
+        }
+
+        return true;
     }
 
     private function getAuthenticatedUser(): User

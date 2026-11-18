@@ -42,14 +42,6 @@ class GameRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Game[]
-     */
-    public function fetchAll(): array
-    {
-        return $this->findAll();
-    }
-
-    /**
      * Fetch the most recent games.
      *
      * @return Game[]
@@ -59,21 +51,6 @@ class GameRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('g')
             ->orderBy('g.releasedDate', 'DESC')
             ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Search games by title.
-     *
-     * @return Game[]
-     */
-    public function searchByTitle(string $query): array
-    {
-        return $this->createQueryBuilder('g')
-            ->andWhere('g.title LIKE :query')
-            ->setParameter('query', '%' . $query . '%')
-            ->orderBy('g.title', 'ASC')
             ->getQuery()
             ->getResult();
     }

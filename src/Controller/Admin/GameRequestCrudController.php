@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\GameRequest;
+use App\Form\GameRequestActionType;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -23,6 +24,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class GameRequestCrudController extends AbstractCrudController
@@ -38,7 +40,8 @@ class GameRequestCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Demande de jeu')
             ->setEntityLabelInPlural('Demandes de jeux')
             ->setDefaultSort(['upvotesCount' => 'DESC', 'createdAt' => 'DESC'])
-            ->setPaginatorPageSize(20);
+            ->setPaginatorPageSize(20)
+            ->showEntityActionsInlined();
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -57,6 +60,7 @@ class GameRequestCrudController extends AbstractCrudController
     {
         $approve = Action::new('approve', 'Valider', 'fa fa-check')
             ->linkToCrudAction('approveRequest')
+            ->setTemplatePath('admin/game_request/_action_form.html.twig')
             ->addCssClass('text-success')
             ->displayIf(static function (GameRequest $request) {
                 return $request->getStatus() !== GameRequest::STATUS_APPROVED;
@@ -64,6 +68,7 @@ class GameRequestCrudController extends AbstractCrudController
 
         $reject = Action::new('reject', 'Rejeter', 'fa fa-times')
             ->linkToCrudAction('rejectRequest')
+            ->setTemplatePath('admin/game_request/_action_form.html.twig')
             ->addCssClass('text-danger')
             ->displayIf(static function (GameRequest $request) {
                 return $request->getStatus() !== GameRequest::STATUS_REJECTED;
@@ -104,45 +109,73 @@ class GameRequestCrudController extends AbstractCrudController
         ];
     }
 
-    #[AdminRoute]
+    #[AdminRoute(options: ['methods' => ['POST']])]
     public function approveRequest(
         AdminContext $context,
+        Request $request,
         EntityManagerInterface $em,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
-        /** @var GameRequest $gameRequest */
-        $gameRequest = $context->getEntity()->getInstance();
-        $gameRequest->setStatus(GameRequest::STATUS_APPROVED);
-        $em->flush();
-
-        $this->addFlash('success', sprintf('La demande "%s" a été validée avec succès !', $gameRequest->getTitle()));
-
-        $url = $adminUrlGenerator
-            ->setController(self::class)
-            ->setAction(Action::INDEX)
-            ->generateUrl();
-
-        return $this->redirect($url);
+        return $this->handleStatusTransition(
+            $context,
+            $request,
+            $em,
+            $adminUrlGenerator,
+            GameRequest::STATUS_APPROVED,
+            'success',
+            'La demande "%s" a été validée avec succès !'
+        );
     }
 
-    #[AdminRoute]
+    #[AdminRoute(options: ['methods' => ['POST']])]
     public function rejectRequest(
         AdminContext $context,
+        Request $request,
         EntityManagerInterface $em,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
+        return $this->handleStatusTransition(
+            $context,
+            $request,
+            $em,
+            $adminUrlGenerator,
+            GameRequest::STATUS_REJECTED,
+            'warning',
+            'La demande "%s" a été rejetée.'
+        );
+    }
+
+    private function handleStatusTransition(
+        AdminContext $context,
+        Request $request,
+        EntityManagerInterface $em,
+        AdminUrlGenerator $adminUrlGenerator,
+        string $targetStatus,
+        string $flashType,
+        string $flashMessageFormat
+    ): Response {
+        $form = $this->createForm(GameRequestActionType::class);
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
+
+            return $this->redirect($adminUrlGenerator
+                ->setController(self::class)
+                ->setAction(Action::INDEX)
+                ->generateUrl());
+        }
+
         /** @var GameRequest $gameRequest */
         $gameRequest = $context->getEntity()->getInstance();
-        $gameRequest->setStatus(GameRequest::STATUS_REJECTED);
+        $gameRequest->setStatus($targetStatus);
         $em->flush();
 
-        $this->addFlash('warning', sprintf('La demande "%s" a été rejetée.', $gameRequest->getTitle()));
+        $this->addFlash($flashType, sprintf($flashMessageFormat, $gameRequest->getTitle()));
 
-        $url = $adminUrlGenerator
+        return $this->redirect($adminUrlGenerator
             ->setController(self::class)
             ->setAction(Action::INDEX)
-            ->generateUrl();
-
-        return $this->redirect($url);
+            ->generateUrl());
     }
 }
