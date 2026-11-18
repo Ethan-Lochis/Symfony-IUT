@@ -82,7 +82,7 @@ class Game
         return $this->title;
     }
 
-    public function setTitle(string $title): static
+    public function setTitle(?string $title): static
     {
         $this->title = $title;
 
@@ -94,7 +94,7 @@ class Game
         return $this->description;
     }
 
-    public function setDescription(string $description): static
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -106,7 +106,7 @@ class Game
         return $this->coverUrl;
     }
 
-    public function setCoverUrl(string $coverUrl): static
+    public function setCoverUrl(?string $coverUrl): static
     {
         $this->coverUrl = $coverUrl;
 
@@ -118,7 +118,7 @@ class Game
         return $this->releasedDate;
     }
 
-    public function setReleasedDate(\DateTimeImmutable $releasedDate): static
+    public function setReleasedDate(?\DateTimeImmutable $releasedDate): static
     {
         $this->releasedDate = $releasedDate;
 

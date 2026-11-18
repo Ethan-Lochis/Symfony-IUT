@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\UserGame;
+use App\Enum\UserGameStatus;
 
 final class UserGameControllerTest extends DatabaseTestCase
 {
@@ -23,7 +24,7 @@ final class UserGameControllerTest extends DatabaseTestCase
         $this->client->xmlHttpRequest('POST', '/game/' . $game->getId() . '/toggle', [
             '_token' => 'invalid-token',
         ]);
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseStatusCodeSame(403);
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertFalse($data['success']);
     }
@@ -107,5 +108,43 @@ final class UserGameControllerTest extends DatabaseTestCase
             'HTTP_REFERER' => '//evil.example/phish',
         ]);
         self::assertResponseRedirects('/game/' . $game->getId());
+    }
+
+    public function testStatusUpdateAndValidation(): void
+    {
+        $user = $this->createUser();
+        $game = $this->createGame();
+        $this->addGameToLibrary($user, $game, UserGameStatus::BACKLOG);
+        $this->client->loginUser($user);
+
+        $crawler = $this->client->request('GET', '/game/' . $game->getId());
+        $token = (string) $crawler->filter('form[action="/game/' . $game->getId() . '/status"] input[name="_token"]')->attr('value');
+        self::assertNotSame('', $token);
+
+        // Invalid CSRF
+        $this->client->request('POST', '/game/' . $game->getId() . '/status', [
+            '_token' => 'invalid-token',
+            'status' => UserGameStatus::COMPLETED->value,
+        ], [], ['HTTP_REFERER' => '/game/' . $game->getId()]);
+        self::assertResponseRedirects('/game/' . $game->getId());
+
+        // Invalid status value
+        $this->client->request('POST', '/game/' . $game->getId() . '/status', [
+            '_token' => $token,
+            'status' => 'not_a_valid_status',
+        ], [], ['HTTP_REFERER' => '/game/' . $game->getId()]);
+        self::assertResponseRedirects('/game/' . $game->getId());
+
+        // Valid status update
+        $this->client->request('POST', '/game/' . $game->getId() . '/status', [
+            '_token' => $token,
+            'status' => UserGameStatus::COMPLETED->value,
+        ], [], ['HTTP_REFERER' => '/game/' . $game->getId()]);
+        self::assertResponseRedirects('/game/' . $game->getId());
+
+        $this->em->clear();
+        $updated = $this->em->getRepository(UserGame::class)->findOneBy(['user' => $user, 'game' => $game]);
+        self::assertNotNull($updated);
+        self::assertSame(UserGameStatus::COMPLETED, $updated->getStatus());
     }
 }

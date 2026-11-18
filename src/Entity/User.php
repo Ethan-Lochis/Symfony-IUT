@@ -229,6 +229,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
+     * Soft-deletes the user and anonymizes their email so the original address can be re-registered.
+     */
+    public function softDelete(?\DateTimeImmutable $deletedAt = null): static
+    {
+        $this->deletedAt = $deletedAt ?? new \DateTimeImmutable();
+
+        if ($this->email !== null && !str_ends_with($this->email, '@deleted.local')) {
+            $this->email = sprintf(
+                'deleted_%s_%s@deleted.local',
+                $this->id !== null ? (string) $this->id : 'new',
+                bin2hex(random_bytes(8))
+            );
+        }
+
+        return $this;
+    }
+
+    /**
      * @return Collection<int, UserAchievement>
      */
     public function getUserAchievements(): Collection
