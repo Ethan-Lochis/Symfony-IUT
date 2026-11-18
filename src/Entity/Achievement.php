@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AchievementRepository::class)]
 class Achievement
@@ -17,12 +18,17 @@ class Achievement
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le titre du succès est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'Le titre ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'La description du succès est obligatoire.')]
     private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255, maxMessage: 'L\'URL de l\'icône ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\Url(message: 'L\'URL de l\'icône doit être une URL valide.')]
     private ?string $iconUrl = null;
 
     #[ORM\Column(nullable: true)]
@@ -33,6 +39,7 @@ class Achievement
 
     #[ORM\ManyToOne(inversedBy: 'achievements')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Le jeu associé est obligatoire.')]
     private ?Game $game = null;
 
     /**

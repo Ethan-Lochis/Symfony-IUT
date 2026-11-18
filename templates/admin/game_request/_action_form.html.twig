@@ -1,0 +1,10 @@
+{# @var action \EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto #}
+{% set form = game_request_action_form(action.linkUrl) %}
+
+{{ form_start(form, {attr: {class: 'd-inline'}}) }}
+    {{ form_widget(form) }}
+    <button type="submit" class="btn btn-link {{ action.cssClass }} p-0 text-decoration-none">
+        {% if action.icon %}<i class="{{ action.icon }}"></i>{% endif %}
+        <span class="action-label">{{ action.label|trans }}</span>
+    </button>
+{{ form_end(form) }}

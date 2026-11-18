@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\Achievement;
 use App\Entity\UserAchievement;
-use App\Form\AchievementUnlockType;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,10 +28,8 @@ final class AchievementController extends AbstractController
         $user = $this->getUser();
         $game = $achievement->getGame();
 
-        $form = $this->createForm(AchievementUnlockType::class);
-        $form->handleRequest($request);
-
-        if (!$form->isSubmitted() || !$form->isValid()) {
+        $submittedToken = $request->getPayload()->getString('_token');
+        if (!$this->isCsrfTokenValid('achievement_unlock', $submittedToken)) {
             $this->addFlash('error', 'Action non autorisée (jeton CSRF invalide).');
 
             return $this->redirectToRoute('app_game_show', [

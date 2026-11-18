@@ -36,18 +36,28 @@ class UserAchievementRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param int[]|null $gameIds
      * @return array<int, int>
      */
-    public function countUnlockedGroupedByGameForUser(User $user): array
+    public function countUnlockedGroupedByGameForUser(User $user, ?array $gameIds = null): array
     {
-        $rows = $this->createQueryBuilder('ua')
+        if ($gameIds === []) {
+            return [];
+        }
+
+        $qb = $this->createQueryBuilder('ua')
             ->select('IDENTITY(a.game) AS gameId, COUNT(DISTINCT a.id) AS unlocked')
             ->innerJoin('ua.achievement', 'a')
             ->where('ua.user = :user')
             ->setParameter('user', $user)
-            ->groupBy('a.game')
-            ->getQuery()
-            ->getArrayResult();
+            ->groupBy('a.game');
+
+        if ($gameIds !== null) {
+            $qb->andWhere('a.game IN (:gameIds)')
+                ->setParameter('gameIds', $gameIds);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
 
         $counts = [];
         foreach ($rows as $row) {

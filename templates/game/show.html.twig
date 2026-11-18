@@ -211,6 +211,7 @@
                 </div>
             </div>
 
+            {% set unlockCsrfToken = (app.user and userGame) ? csrf_token('achievement_unlock') : null %}
             <div class="achievements-grid" id="achievements-container">
                 {% for achievement in game.achievements %}
                     {% set isUnlocked = achievement.id in unlockedAchievementIds %}
@@ -255,8 +256,8 @@
                             {% if app.user %}
                                 <div class="achievement-footer">
                                     {% if userGame %}
-                                        {% set achievementForm = achievementForms[achievement.id] %}
-                                        {{ form_start(achievementForm) }}
+                                        <form method="post" action="{{ path('app_achievement_unlock', {id: achievement.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ unlockCsrfToken }}">
                                             {% if isUnlocked %}
                                                 <button type="submit" class="btn-toggle-unlock btn-status-unlocked" title="Cliquer pour verrouiller à nouveau">
                                                     <span class="btn-text-unlocked">
@@ -274,7 +275,7 @@
                                                     Débloquer
                                                 </button>
                                             {% endif %}
-                                        {{ form_end(achievementForm) }}
+                                        </form>
                                     {% else %}
                                         <span class="btn-toggle-unlock btn-status-disabled" title="Ajoutez d'abord ce jeu à votre bibliothèque pour débloquer ses succès">
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">

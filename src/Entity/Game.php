@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: GameRepository::class)]
 class Game
@@ -17,15 +18,22 @@ class Game
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le titre du jeu est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'Le titre ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'La description du jeu est obligatoire.')]
     private ?string $description = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'L\'URL de la jaquette est obligatoire.')]
+    #[Assert\Length(max: 255, maxMessage: 'L\'URL de la jaquette ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\Url(message: 'L\'URL de la jaquette doit être une URL valide.')]
     private ?string $coverUrl = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'La date de sortie est obligatoire.')]
     private ?\DateTimeImmutable $releasedDate = null;
 
     #[ORM\Column]

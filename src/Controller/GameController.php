@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\Game;
 use App\Entity\User;
-use App\Form\AchievementUnlockType;
 use App\Form\UserGameStatusType;
 use App\Form\UserGameToggleType;
 use App\Repository\GameRepository;
@@ -86,7 +85,6 @@ final class GameController extends AbstractController
         $userGame = null;
         $toggleForm = null;
         $statusForm = null;
-        $achievementForms = [];
         $user = $this->getUser();
 
         if ($user instanceof User) {
@@ -103,12 +101,6 @@ final class GameController extends AbstractController
                 $statusForm = $this->createForm(UserGameStatusType::class, $userGame, [
                     'action' => $this->generateUrl('app_user_game_status', ['id' => $game->getId()]),
                 ])->createView();
-
-                foreach ($game->getAchievements() as $achievement) {
-                    $achievementForms[$achievement->getId()] = $this->createForm(AchievementUnlockType::class, null, [
-                        'action' => $this->generateUrl('app_achievement_unlock', ['id' => $achievement->getId()]),
-                    ])->createView();
-                }
             }
 
             // Récupère les IDs des succès débloqués par l'utilisateur connecté pour ce jeu
@@ -128,7 +120,6 @@ final class GameController extends AbstractController
             'userGame' => $userGame,
             'toggleForm' => $toggleForm,
             'statusForm' => $statusForm,
-            'achievementForms' => $achievementForms,
         ]);
     }
 }
