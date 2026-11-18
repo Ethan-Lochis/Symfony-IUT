@@ -1,22 +1,26 @@
 <?php
 
 namespace App\Controller;
+
 use App\Entity\Achievement;
 use App\Entity\UserAchievement;
+use App\Form\AchievementUnlockType;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-final class AchievemmentController extends AbstractController
+final class AchievementController extends AbstractController
 {
-    #[Route('/achievemment/{id}/unlock', methods: ['POST'], name: 'app_achievemment_unlock')]
+    #[Route('/achievement/{id}/unlock', methods: ['POST'], name: 'app_achievement_unlock')]
     #[IsGranted('ROLE_USER')]
     public function unlock(
         Achievement $achievement,
+        Request $request,
         EntityManagerInterface $em,
         UserAchievementRepository $userAchievementRepository,
         UserGameRepository $userGameRepository
@@ -24,6 +28,17 @@ final class AchievemmentController extends AbstractController
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
         $game = $achievement->getGame();
+
+        $form = $this->createForm(AchievementUnlockType::class);
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $this->addFlash('error', 'Action non autorisée (jeton CSRF invalide).');
+
+            return $this->redirectToRoute('app_game_show', [
+                'id' => $game->getId(),
+            ]);
+        }
 
         // 1. Vérifier si le jeu est bien dans la bibliothèque de l'utilisateur
         $userGame = $userGameRepository->findOneBy([

@@ -3,6 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Game;
+use App\Entity\User;
+use App\Form\AchievementUnlockType;
+use App\Form\UserGameStatusType;
+use App\Form\UserGameToggleType;
 use App\Repository\GameRepository;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
@@ -30,11 +34,20 @@ final class GameController extends AbstractController
 
         $user = $this->getUser();
         $userGamesByGameId = [];
+        $toggleForms = [];
 
-        if ($user) {
+        if ($user instanceof User) {
             $userGames = $userGameRepository->findBy(['user' => $user]);
             foreach ($userGames as $ug) {
                 $userGamesByGameId[$ug->getGame()->getId()] = $ug;
+            }
+
+            foreach ($paginator as $game) {
+                if (!isset($userGamesByGameId[$game->getId()])) {
+                    $toggleForms[$game->getId()] = $this->createForm(UserGameToggleType::class, null, [
+                        'action' => $this->generateUrl('app_user_game_toggle', ['id' => $game->getId()]),
+                    ])->createView();
+                }
             }
         }
 
@@ -43,6 +56,7 @@ final class GameController extends AbstractController
             return $this->render('game/_game_cards.html.twig', [
                 'games' => $paginator,
                 'userGamesByGameId' => $userGamesByGameId,
+                'toggleForms' => $toggleForms,
                 'hasMore' => $hasMore,
                 'page' => $page,
                 'totalPages' => $totalPages,
@@ -52,6 +66,7 @@ final class GameController extends AbstractController
         return $this->render('game/index.html.twig', [
             'games' => $paginator,
             'userGamesByGameId' => $userGamesByGameId,
+            'toggleForms' => $toggleForms,
             'search' => $search,
             'page' => $page,
             'totalPages' => $totalPages,
@@ -69,13 +84,32 @@ final class GameController extends AbstractController
     ): Response {
         $unlockedAchievementIds = [];
         $userGame = null;
+        $toggleForm = null;
+        $statusForm = null;
+        $achievementForms = [];
         $user = $this->getUser();
 
-        if ($user) {
+        if ($user instanceof User) {
             $userGame = $userGameRepository->findOneBy([
                 'user' => $user,
                 'game' => $game,
             ]);
+
+            $toggleForm = $this->createForm(UserGameToggleType::class, null, [
+                'action' => $this->generateUrl('app_user_game_toggle', ['id' => $game->getId()]),
+            ])->createView();
+
+            if ($userGame) {
+                $statusForm = $this->createForm(UserGameStatusType::class, $userGame, [
+                    'action' => $this->generateUrl('app_user_game_status', ['id' => $game->getId()]),
+                ])->createView();
+
+                foreach ($game->getAchievements() as $achievement) {
+                    $achievementForms[$achievement->getId()] = $this->createForm(AchievementUnlockType::class, null, [
+                        'action' => $this->generateUrl('app_achievement_unlock', ['id' => $achievement->getId()]),
+                    ])->createView();
+                }
+            }
 
             // Récupère les IDs des succès débloqués par l'utilisateur connecté pour ce jeu
             $userAchievements = $userAchievementRepository->findBy([
@@ -92,6 +126,9 @@ final class GameController extends AbstractController
             'game' => $game,
             'unlockedAchievementIds' => $unlockedAchievementIds,
             'userGame' => $userGame,
+            'toggleForm' => $toggleForm,
+            'statusForm' => $statusForm,
+            'achievementForms' => $achievementForms,
         ]);
     }
 }

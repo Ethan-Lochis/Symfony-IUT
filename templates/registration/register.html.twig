@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription • Compltd{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/login.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <line x1="19" y1="8" x2="19" y2="14"/>
+                        <line x1="22" y1="11" x2="16" y2="11"/>
+                    </svg>
+                </div>
+                <h1 class="login-title">Créer un compte</h1>
+                <p class="login-subtitle">Rejoignez Compltd pour suivre vos jeux et succès</p>
+            </div>
+
+            {% if registrationForm.vars.errors|length > 0 %}
+                <div class="login-alert login-alert-danger">
+                    {{ form_errors(registrationForm) }}
+                </div>
+            {% endif %}
+
+            {{ form_start(registrationForm, { attr: { novalidate: 'novalidate' } }) }}
+                <div class="form-group">
+                    {{ form_label(registrationForm.email, null, { label_attr: { class: 'form-label' } }) }}
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                        </span>
+                        {{ form_widget(registrationForm.email, {
+                            attr: {
+                                class: 'form-input' ~ (registrationForm.email.vars.errors|length ? ' form-input-error' : '')
+                            }
+                        }) }}
+                    </div>
+                    {% if registrationForm.email.vars.errors|length > 0 %}
+                        <div class="form-error">{{ form_errors(registrationForm.email) }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.username, null, { label_attr: { class: 'form-label' } }) }}
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </span>
+                        {{ form_widget(registrationForm.username, {
+                            attr: {
+                                class: 'form-input' ~ (registrationForm.username.vars.errors|length ? ' form-input-error' : '')
+                            }
+                        }) }}
+                    </div>
+                    {% if registrationForm.username.vars.errors|length > 0 %}
+                        <div class="form-error">{{ form_errors(registrationForm.username) }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.first, null, { label_attr: { class: 'form-label' } }) }}
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        {{ form_widget(registrationForm.plainPassword.first, {
+                            attr: {
+                                class: 'form-input' ~ (registrationForm.plainPassword.first.vars.errors|length or registrationForm.plainPassword.vars.errors|length ? ' form-input-error' : '')
+                            }
+                        }) }}
+                    </div>
+                    {% if registrationForm.plainPassword.first.vars.errors|length > 0 %}
+                        <div class="form-error">{{ form_errors(registrationForm.plainPassword.first) }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.second, null, { label_attr: { class: 'form-label' } }) }}
+                    <div class="input-wrapper">
+                        <span class="input-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        {{ form_widget(registrationForm.plainPassword.second, {
+                            attr: {
+                                class: 'form-input' ~ (registrationForm.plainPassword.second.vars.errors|length or registrationForm.plainPassword.vars.errors|length ? ' form-input-error' : '')
+                            }
+                        }) }}
+                    </div>
+                    {% if registrationForm.plainPassword.second.vars.errors|length > 0 %}
+                        <div class="form-error">{{ form_errors(registrationForm.plainPassword.second) }}</div>
+                    {% endif %}
+                    {% if registrationForm.plainPassword.vars.errors|length > 0 %}
+                        <div class="form-error">{{ form_errors(registrationForm.plainPassword) }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label" for="{{ registrationForm.agreeTerms.vars.id }}">
+                        {{ form_widget(registrationForm.agreeTerms) }}
+                        <span>{{ registrationForm.agreeTerms.vars.label }}</span>
+                    </label>
+                    {% if registrationForm.agreeTerms.vars.errors|length > 0 %}
+                        <div class="form-error">{{ form_errors(registrationForm.agreeTerms) }}</div>
+                    {% endif %}
+                </div>
+
+                <button class="btn-submit" type="submit">
+                    <span>S'inscrire</span>
+                </button>
+            {{ form_end(registrationForm) }}
+
+            <div class="login-footer">
+                <p class="login-footer-text">
+                    Déjà un compte ? <a href="{{ path('app_login') }}" class="login-footer-accent">Se connecter</a>
+                </p>
+                <a href="{{ path('app_home') }}">&larr; Retour à l'accueil</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

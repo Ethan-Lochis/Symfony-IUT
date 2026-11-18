@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\User;
 use App\Entity\UserGame;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -14,6 +15,21 @@ class UserGameRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, UserGame::class);
+    }
+
+    /**
+     * @return UserGame[]
+     */
+    public function findByUserWithGame(User $user): array
+    {
+        return $this->createQueryBuilder('ug')
+            ->innerJoin('ug.game', 'g')
+            ->addSelect('g')
+            ->where('ug.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('ug.addedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**

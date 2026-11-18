@@ -6,7 +6,7 @@ use App\Entity\User;
 use App\Form\ChangePasswordType;
 use App\Form\ProfileEditType;
 use App\Repository\UserAchievementRepository;
-use App\Repository\UserGameRepository;
+use App\Service\UserLibraryStatsService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,7 +22,7 @@ final class ProfileController extends AbstractController
     public function index(
         Request $request,
         EntityManagerInterface $em,
-        UserGameRepository $userGameRepository,
+        UserLibraryStatsService $libraryStatsService,
         UserAchievementRepository $userAchievementRepository,
         UserPasswordHasherInterface $passwordHasher
     ): Response {
@@ -56,39 +56,7 @@ final class ProfileController extends AbstractController
         }
 
         // 3. Calcul des statistiques de progression du joueur
-        $userGames = $userGameRepository->findBy(['user' => $user], ['addedAt' => 'DESC']);
-
-        $unlockedAchievementIds = [];
-        foreach ($user->getUserAchievements() as $ua) {
-            $unlockedAchievementIds[$ua->getAchievement()->getId()] = true;
-        }
-
-        $totalGames = count($userGames);
-        $totalAchievementsUnlocked = count($unlockedAchievementIds);
-        $totalAchievementsPossible = 0;
-        $completed100PercentGames = 0;
-
-        foreach ($userGames as $ug) {
-            $game = $ug->getGame();
-            $gameAchievements = $game->getAchievements();
-            $countGameAchievements = count($gameAchievements);
-            $totalAchievementsPossible += $countGameAchievements;
-
-            $unlockedForThisGame = 0;
-            foreach ($gameAchievements as $ach) {
-                if (isset($unlockedAchievementIds[$ach->getId()])) {
-                    $unlockedForThisGame++;
-                }
-            }
-
-            if ($countGameAchievements > 0 && $unlockedForThisGame === $countGameAchievements) {
-                $completed100PercentGames++;
-            }
-        }
-
-        $globalCompletionPercent = $totalAchievementsPossible > 0
-            ? (int) round(($totalAchievementsUnlocked / $totalAchievementsPossible) * 100)
-            : 0;
+        $stats = $libraryStatsService->getProfileStats($user);
 
         // 4. Derniers succès débloqués
         $recentAchievements = $userAchievementRepository->findLatestForUser($user, 6);
@@ -97,11 +65,11 @@ final class ProfileController extends AbstractController
             'user' => $user,
             'profileForm' => $profileForm->createView(),
             'passwordForm' => $passwordForm->createView(),
-            'totalGames' => $totalGames,
-            'totalAchievementsUnlocked' => $totalAchievementsUnlocked,
-            'totalAchievementsPossible' => $totalAchievementsPossible,
-            'completed100PercentGames' => $completed100PercentGames,
-            'globalCompletionPercent' => $globalCompletionPercent,
+            'totalGames' => $stats['totalGames'],
+            'totalAchievementsUnlocked' => $stats['totalAchievementsUnlocked'],
+            'totalAchievementsPossible' => $stats['totalAchievementsPossible'],
+            'completed100PercentGames' => $stats['completed100PercentGames'],
+            'globalCompletionPercent' => $stats['globalCompletionPercent'],
             'recentAchievements' => $recentAchievements,
         ]);
     }

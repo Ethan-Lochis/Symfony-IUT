@@ -23,13 +23,13 @@ class Game
     private ?string $description = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $cover_url = null;
+    private ?string $coverUrl = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $released_date = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private ?\DateTimeImmutable $releasedDate = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?bool $isDlc = null;
+    #[ORM\Column]
+    private bool $isDlc = false;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -93,34 +93,34 @@ class Game
 
     public function getCoverUrl(): ?string
     {
-        return $this->cover_url;
+        return $this->coverUrl;
     }
 
-    public function setCoverUrl(string $cover_url): static
+    public function setCoverUrl(string $coverUrl): static
     {
-        $this->cover_url = $cover_url;
+        $this->coverUrl = $coverUrl;
 
         return $this;
     }
 
-    public function getReleasedDate(): ?\DateTime
+    public function getReleasedDate(): ?\DateTimeImmutable
     {
-        return $this->released_date;
+        return $this->releasedDate;
     }
 
-    public function setReleasedDate(\DateTime $released_date): static
+    public function setReleasedDate(\DateTimeImmutable $releasedDate): static
     {
-        $this->released_date = $released_date;
+        $this->releasedDate = $releasedDate;
 
         return $this;
     }
 
-    public function isDlc(): ?bool
+    public function isDlc(): bool
     {
         return $this->isDlc;
     }
 
-    public function setIsDlc(?bool $isDlc): static
+    public function setIsDlc(bool $isDlc): static
     {
         $this->isDlc = $isDlc;
 
