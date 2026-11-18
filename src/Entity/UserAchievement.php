@@ -6,6 +6,7 @@ use App\Repository\UserAchievementRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: UserAchievementRepository::class)]
+#[ORM\UniqueConstraint(name: 'unique_user_achievement', columns: ['user_id', 'achievement_id'])]
 class UserAchievement
 {
     #[ORM\Id]

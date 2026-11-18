@@ -57,7 +57,7 @@ class GameRepository extends ServiceEntityRepository
     public function findLatest(int $limit = 6): array
     {
         return $this->createQueryBuilder('g')
-            ->orderBy('g.released_date', 'DESC')
+            ->orderBy('g.releasedDate', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

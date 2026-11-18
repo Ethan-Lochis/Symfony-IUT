@@ -6,11 +6,13 @@ use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cette adresse email.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -37,16 +39,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $username = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $created_at = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $cgu_agreed_at = null;
+    private ?\DateTimeImmutable $cguAgreedAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $inactivated_at = null;
+    private ?\DateTimeImmutable $inactivatedAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $deleted_at = null;
+    private ?\DateTimeImmutable $deletedAt = null;
 
     /**
      * @var Collection<int, UserAchievement>
@@ -169,48 +171,48 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->created_at;
+        return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $created_at): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
-        $this->created_at = $created_at;
+        $this->createdAt = $createdAt;
 
         return $this;
     }
 
     public function getCguAgreedAt(): ?\DateTimeImmutable
     {
-        return $this->cgu_agreed_at;
+        return $this->cguAgreedAt;
     }
 
-    public function setCguAgreedAt(\DateTimeImmutable $cgu_agreed_at): static
+    public function setCguAgreedAt(\DateTimeImmutable $cguAgreedAt): static
     {
-        $this->cgu_agreed_at = $cgu_agreed_at;
+        $this->cguAgreedAt = $cguAgreedAt;
 
         return $this;
     }
 
     public function getInactivatedAt(): ?\DateTimeImmutable
     {
-        return $this->inactivated_at;
+        return $this->inactivatedAt;
     }
 
-    public function setInactivatedAt(?\DateTimeImmutable $inactivated_at): static
+    public function setInactivatedAt(?\DateTimeImmutable $inactivatedAt): static
     {
-        $this->inactivated_at = $inactivated_at;
+        $this->inactivatedAt = $inactivatedAt;
 
         return $this;
     }
 
     public function getDeletedAt(): ?\DateTimeImmutable
     {
-        return $this->deleted_at;
+        return $this->deletedAt;
     }
 
-    public function setDeletedAt(?\DateTimeImmutable $deleted_at): static
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static
     {
-        $this->deleted_at = $deleted_at;
+        $this->deletedAt = $deletedAt;
 
         return $this;
     }

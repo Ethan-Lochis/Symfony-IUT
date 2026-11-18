@@ -37,7 +37,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Hollow Knight',
                 'description' => "Forge ton propre chemin dans Hallownest ! Une aventure d'action épique à travers un vaste royaume en ruine peuplé d'insectes et de héros.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg',
-                'released_date' => new \DateTime('2017-02-24'),
+                'released_date' => new \DateTimeImmutable('2017-02-24'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -58,7 +58,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'The Witcher 3: Wild Hunt',
                 'description' => "Dans un monde fantastique déchiré par la guerre, incarnez Geralt de Riv, un chasseur de monstres légendaire à la recherche de l'enfant de la prophétie.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg',
-                'released_date' => new \DateTime('2015-05-18'),
+                'released_date' => new \DateTimeImmutable('2015-05-18'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -97,7 +97,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Elden Ring',
                 'description' => "Levez-vous, Sans-éclat, et puisse la grâce guider vos pas. Brandissez la puissance du Cercle d'Elden et devenez Seigneur de l'Entre-terre.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
-                'released_date' => new \DateTime('2022-02-25'),
+                'released_date' => new \DateTimeImmutable('2022-02-25'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -136,7 +136,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Celeste',
                 'description' => "Aidez Madeline à survivre à ses démons intérieurs lors de son voyage au sommet du mont Celeste dans ce jeu de plates-formes ultra-exigeant façonné à la main.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg',
-                'released_date' => new \DateTime('2018-01-25'),
+                'released_date' => new \DateTimeImmutable('2018-01-25'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -169,7 +169,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Cyberpunk 2077',
                 'description' => "Cyberpunk 2077 est un RPG d'action-aventure en monde ouvert se déroulant dans la mégapole Night City, obsédée par le pouvoir, la séduction et les modifications corporelles.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg',
-                'released_date' => new \DateTime('2020-12-10'),
+                'released_date' => new \DateTimeImmutable('2020-12-10'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -202,7 +202,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Hades',
                 'description' => "Défiez le dieu des morts dans ce rogue-like d'action nerveux tout en vous frayant un chemin hors des Enfers du monde souterrain grec.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg',
-                'released_date' => new \DateTime('2020-09-17'),
+                'released_date' => new \DateTimeImmutable('2020-09-17'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -229,7 +229,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Portal 2',
                 'description' => "Résolvez des énigmes basées sur la physique spatiale à l'aide du générateur de portails dans les laboratoires abandonnés d'Aperture Science.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/620/header.jpg',
-                'released_date' => new \DateTime('2011-04-19'),
+                'released_date' => new \DateTimeImmutable('2011-04-19'),
                 'is_dlc' => false,
                 'achievements' => [
                     [
@@ -256,7 +256,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'Cyberpunk 2077: Phantom Liberty',
                 'description' => "Phantom Liberty est une extension d'aventure et d'espionnage pour Cyberpunk 2077. Lorsque la navette de la présidente des Nouveaux États-Unis s'écrase dans le dangereux district de Dogtown, plongez au cœur d'un réseau d'espionnage et de trahisons politiques.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2138330/header.jpg',
-                'released_date' => new \DateTime('2023-09-26'),
+                'released_date' => new \DateTimeImmutable('2023-09-26'),
                 'is_dlc' => true,
                 'parent_title' => 'Cyberpunk 2077',
                 'achievements' => [
@@ -284,7 +284,7 @@ class SeedDatabaseCommand extends Command
                 'title' => 'The Witcher 3: Blood and Wine',
                 'description' => "Bienvenue à Toussaint, une contrée ensoleillée épargnée par la guerre où le vin coule à flots, mais où sévit une bête sanguinaire qui terrorise le duché.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/378648/header.jpg',
-                'released_date' => new \DateTime('2016-05-31'),
+                'released_date' => new \DateTimeImmutable('2016-05-31'),
                 'is_dlc' => true,
                 'parent_title' => 'The Witcher 3: Wild Hunt',
                 'achievements' => [
