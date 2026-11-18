@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\GameRequest;
+use App\Enum\GameRequestStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -27,9 +28,10 @@ class GameRequestRepository extends ServiceEntityRepository
             ->leftJoin('gr.upvoters', 'up')
             ->addSelect('up');
 
-        if ($status && in_array($status, [GameRequest::STATUS_PENDING, GameRequest::STATUS_APPROVED, GameRequest::STATUS_REJECTED], true)) {
+        $statusEnum = $status ? GameRequestStatus::tryFrom($status) : null;
+        if ($statusEnum !== null) {
             $qb->andWhere('gr.status = :status')
-            ->setParameter('status', $status);
+                ->setParameter('status', $statusEnum);
         }
 
         if ($sortBy === 'recent') {
@@ -53,7 +55,7 @@ class GameRequestRepository extends ServiceEntityRepository
             ->andWhere('gr.requestedBy = :user')
             ->andWhere('gr.status = :status')
             ->setParameter('user', $user)
-            ->setParameter('status', GameRequest::STATUS_PENDING)
+            ->setParameter('status', GameRequestStatus::PENDING)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -66,7 +68,7 @@ class GameRequestRepository extends ServiceEntityRepository
         return (int) $this->createQueryBuilder('gr')
             ->select('COUNT(gr.id)')
             ->andWhere('gr.status = :status')
-            ->setParameter('status', GameRequest::STATUS_PENDING)
+            ->setParameter('status', GameRequestStatus::PENDING)
             ->getQuery()
             ->getSingleScalarResult();
     }

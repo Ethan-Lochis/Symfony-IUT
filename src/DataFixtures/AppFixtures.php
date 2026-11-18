@@ -1,36 +1,17 @@
 <?php
 
-namespace App\Command;
+namespace App\DataFixtures;
 
 use App\Entity\Achievement;
 use App\Entity\Game;
-use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
+use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Persistence\ObjectManager;
 
-#[AsCommand(
-    name: 'app:seed-data',
-    description: 'Peuple la base de données avec des jeux et des succès',
-)]
-class SeedDatabaseCommand extends Command
+class AppFixtures extends Fixture
 {
-    public function __construct(
-        private readonly EntityManagerInterface $entityManager
-    ) {
-        parent::__construct();
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function load(ObjectManager $manager): void
     {
-        $io = new SymfonyStyle($input, $output);
-        $io->title('Insertion des jeux et succès');
-
-        $gameRepository = $this->entityManager->getRepository(Game::class);
-        $achievementRepository = $this->entityManager->getRepository(Achievement::class);
+        $now = new \DateTimeImmutable();
 
         $catalog = [
             [
@@ -310,68 +291,38 @@ class SeedDatabaseCommand extends Command
             ],
         ];
 
-        $gamesAdded = 0;
-        $achievementsAdded = 0;
+        /** @var array<string, Game> $gamesByTitle */
+        $gamesByTitle = [];
 
         foreach ($catalog as $item) {
-            $game = $gameRepository->findOneBy(['title' => $item['title']]);
+            $game = new Game();
+            $game->setTitle($item['title']);
+            $game->setDescription($item['description']);
+            $game->setCoverUrl($item['cover_url']);
+            $game->setReleasedDate($item['released_date']);
+            $game->setIsDlc($item['is_dlc']);
+            $game->setCreatedAt($now);
 
-            if (!$game) {
-                $game = new Game();
-                $game->setTitle($item['title']);
-                $game->setDescription($item['description']);
-                $game->setCoverUrl($item['cover_url']);
-                $game->setReleasedDate($item['released_date']);
-                $game->setIsDlc($item['is_dlc']);
-                $game->setCreatedAt(new \DateTimeImmutable());
-
-                if (!empty($item['parent_title'])) {
-                    $parentGame = $gameRepository->findOneBy(['title' => $item['parent_title']]);
-                    if ($parentGame) {
-                        $game->setParentGame($parentGame);
-                    }
-                }
-
-                $this->entityManager->persist($game);
-                $gamesAdded++;
-                $io->text(sprintf('Jeu créé : <info>%s</info> (DLC: %s)', $game->getTitle(), $game->isDlc() ? 'Oui' : 'Non'));
-            } else {
-                if (!empty($item['parent_title']) && !$game->getParentGame()) {
-                    $parentGame = $gameRepository->findOneBy(['title' => $item['parent_title']]);
-                    if ($parentGame) {
-                        $game->setParentGame($parentGame);
-                        $this->entityManager->persist($game);
-                    }
-                }
-                $io->text(sprintf('Jeu déjà existant : <comment>%s</comment>', $game->getTitle()));
+            if (!empty($item['parent_title']) && isset($gamesByTitle[$item['parent_title']])) {
+                $game->setParentGame($gamesByTitle[$item['parent_title']]);
             }
 
+            $manager->persist($game);
+            $gamesByTitle[$item['title']] = $game;
+
             foreach ($item['achievements'] as $achData) {
-                $existingAchievement = $achievementRepository->findOneBy([
-                    'game' => $game,
-                    'title' => $achData['title'],
-                ]);
+                $achievement = new Achievement();
+                $achievement->setTitle($achData['title']);
+                $achievement->setDescription($achData['description']);
+                $achievement->setIconUrl($achData['icon_url']);
+                $achievement->setIsSecret($achData['is_secret']);
+                $achievement->setCreatedAt($now);
+                $achievement->setGame($game);
 
-                if (!$existingAchievement) {
-                    $achievement = new Achievement();
-                    $achievement->setTitle($achData['title']);
-                    $achievement->setDescription($achData['description']);
-                    $achievement->setIconUrl($achData['icon_url']);
-                    $achievement->setIsSecret($achData['is_secret']);
-                    $achievement->setCreatedAt(new \DateTimeImmutable());
-                    $achievement->setGame($game);
-
-                    $this->entityManager->persist($achievement);
-                    $achievementsAdded++;
-                    $io->text(sprintf('  -> Succès ajouté : <info>%s</info>', $achievement->getTitle()));
-                }
+                $manager->persist($achievement);
             }
         }
 
-        $this->entityManager->flush();
-
-        $io->success(sprintf('%d nouveaux jeux et %d nouveaux succès ajoutés en base de données avec succès !', $gamesAdded, $achievementsAdded));
-
-        return Command::SUCCESS;
+        $manager->flush();
     }
 }

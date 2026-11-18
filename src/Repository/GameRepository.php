@@ -33,9 +33,10 @@ class GameRepository extends ServiceEntityRepository
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit);
 
-        if (!empty($search)) {
-            $qb->andWhere('g.title LIKE :search')
-                ->setParameter('search', '%' . $search . '%');
+        if ($search !== null && $search !== '') {
+            $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+            $qb->andWhere("g.title LIKE :search ESCAPE '!'")
+                ->setParameter('search', '%' . $escapedSearch . '%');
         }
 
         return new Paginator($qb);

@@ -38,14 +38,14 @@ class Achievement
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'achievements')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull(message: 'Le jeu associé est obligatoire.')]
     private ?Game $game = null;
 
     /**
      * @var Collection<int, UserAchievement>
      */
-    #[ORM\OneToMany(targetEntity: UserAchievement::class, mappedBy: 'achievement')]
+    #[ORM\OneToMany(targetEntity: UserAchievement::class, mappedBy: 'achievement', cascade: ['remove'], orphanRemoval: true)]
     private Collection $userAchievements;
 
     public function __construct()

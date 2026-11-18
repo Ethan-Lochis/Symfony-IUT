@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\UserGameStatus;
 use App\Repository\UserGameRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -16,21 +17,16 @@ class UserGame
     #[ORM\Column]
     private ?int $id = null;
 
-    public const STATUS_BACKLOG = 'backlog';
-    public const STATUS_IN_PROGRESS = 'in_progress';
-    public const STATUS_COMPLETED = 'completed';
-    public const STATUS_ABANDONED = 'abandoned';
-
     #[ORM\ManyToOne(inversedBy: 'userGames')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'userGames')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Game $game = null;
 
-    #[ORM\Column(length: 30)]
-    private ?string $status = null;
+    #[ORM\Column(length: 30, enumType: UserGameStatus::class)]
+    private UserGameStatus $status = UserGameStatus::BACKLOG;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $addedAt = null;
@@ -40,7 +36,7 @@ class UserGame
 
     public function __construct()
     {
-        $this->status = self::STATUS_BACKLOG;
+        $this->status = UserGameStatus::BACKLOG;
         $this->addedAt = new \DateTimeImmutable();
     }
 
@@ -79,12 +75,12 @@ class UserGame
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): UserGameStatus
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(UserGameStatus $status): static
     {
         $this->status = $status;
 

@@ -11,7 +11,6 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -27,31 +26,12 @@ class RegistrationFormType extends AbstractType
                     'placeholder' => 'nom@exemple.com',
                     'autocomplete' => 'email',
                 ],
-                'constraints' => [
-                    new NotBlank(
-                        message: 'Veuillez saisir une adresse email.',
-                    ),
-                    new Email(
-                        message: 'Veuillez saisir une adresse email valide.',
-                    ),
-                ],
             ])
             ->add('username', TextType::class, [
                 'label' => 'Nom d\'utilisateur (Pseudo)',
                 'attr' => [
                     'placeholder' => 'Ex : PixelMaster',
                     'autocomplete' => 'username',
-                ],
-                'constraints' => [
-                    new NotBlank(
-                        message: 'Veuillez saisir un nom d\'utilisateur.',
-                    ),
-                    new Length(
-                        min: 3,
-                        max: 50,
-                        minMessage: 'Le pseudo doit comporter au moins {{ limit }} caractères.',
-                        maxMessage: 'Le pseudo ne peut pas dépasser {{ limit }} caractères.',
-                    ),
                 ],
             ])
             ->add('plainPassword', RepeatedType::class, [

@@ -57,7 +57,7 @@ final class UserGameController extends AbstractController
             $userGame->setGame($game);
             $em->persist($userGame);
             $inLibrary = true;
-            $status = $userGame->getStatus();
+            $status = $userGame->getStatus()->value;
             $message = 'Jeu ajouté à votre bibliothèque !';
         } else {
             // 3. Si déjà présent : on le retire

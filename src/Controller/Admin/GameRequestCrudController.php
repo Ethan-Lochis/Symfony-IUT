@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\GameRequest;
+use App\Enum\GameRequestStatus;
 use App\Form\GameRequestActionType;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
@@ -48,9 +49,9 @@ class GameRequestCrudController extends AbstractCrudController
     {
         return $filters
             ->add(ChoiceFilter::new('status')->setChoices([
-                'En attente' => GameRequest::STATUS_PENDING,
-                'Validée' => GameRequest::STATUS_APPROVED,
-                'Rejetée' => GameRequest::STATUS_REJECTED,
+                'En attente' => GameRequestStatus::PENDING->value,
+                'Validée' => GameRequestStatus::APPROVED->value,
+                'Rejetée' => GameRequestStatus::REJECTED->value,
             ]))
             ->add(EntityFilter::new('requestedBy', 'Utilisateur'))
             ->add(DateTimeFilter::new('createdAt', 'Date de soumission'));
@@ -63,7 +64,7 @@ class GameRequestCrudController extends AbstractCrudController
             ->setTemplatePath('admin/game_request/_action_form.html.twig')
             ->addCssClass('text-success')
             ->displayIf(static function (GameRequest $request) {
-                return $request->getStatus() !== GameRequest::STATUS_APPROVED;
+                return $request->getStatus() !== GameRequestStatus::APPROVED;
             });
 
         $reject = Action::new('reject', 'Rejeter', 'fa fa-times')
@@ -71,7 +72,7 @@ class GameRequestCrudController extends AbstractCrudController
             ->setTemplatePath('admin/game_request/_action_form.html.twig')
             ->addCssClass('text-danger')
             ->displayIf(static function (GameRequest $request) {
-                return $request->getStatus() !== GameRequest::STATUS_REJECTED;
+                return $request->getStatus() !== GameRequestStatus::REJECTED;
             });
 
         return $actions
@@ -92,15 +93,15 @@ class GameRequestCrudController extends AbstractCrudController
                 ->hideOnForm(),
             ChoiceField::new('status', 'Statut')
                 ->setChoices([
-                    'En attente' => GameRequest::STATUS_PENDING,
-                    'Validée' => GameRequest::STATUS_APPROVED,
-                    'Rejetée' => GameRequest::STATUS_REJECTED,
+                    'En attente' => GameRequestStatus::PENDING,
+                    'Validée' => GameRequestStatus::APPROVED,
+                    'Rejetée' => GameRequestStatus::REJECTED,
                 ])
-                ->renderAsBadges([
-                    GameRequest::STATUS_PENDING => 'warning',
-                    GameRequest::STATUS_APPROVED => 'success',
-                    GameRequest::STATUS_REJECTED => 'danger',
-                ]),
+                ->renderAsBadges(static fn (GameRequestStatus $status): string => match ($status) {
+                    GameRequestStatus::PENDING => 'warning',
+                    GameRequestStatus::APPROVED => 'success',
+                    GameRequestStatus::REJECTED => 'danger',
+                }),
             UrlField::new('externalUrl', 'Lien externe')->hideOnIndex(),
             TextareaField::new('description', 'Description du demandeur')->hideOnIndex(),
             TextareaField::new('adminFeedback', 'Commentaire / Motif Admin'),
@@ -121,7 +122,7 @@ class GameRequestCrudController extends AbstractCrudController
             $request,
             $em,
             $adminUrlGenerator,
-            GameRequest::STATUS_APPROVED,
+            GameRequestStatus::APPROVED,
             'success',
             'La demande "%s" a été validée avec succès !'
         );
@@ -139,7 +140,7 @@ class GameRequestCrudController extends AbstractCrudController
             $request,
             $em,
             $adminUrlGenerator,
-            GameRequest::STATUS_REJECTED,
+            GameRequestStatus::REJECTED,
             'warning',
             'La demande "%s" a été rejetée.'
         );
@@ -150,7 +151,7 @@ class GameRequestCrudController extends AbstractCrudController
         Request $request,
         EntityManagerInterface $em,
         AdminUrlGenerator $adminUrlGenerator,
-        string $targetStatus,
+        GameRequestStatus $targetStatus,
         string $flashType,
         string $flashMessageFormat
     ): Response {
