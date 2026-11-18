@@ -29,9 +29,6 @@ class SeedDatabaseCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('Insertion des jeux et succès');
 
-        $userRepository = $this->entityManager->getRepository(User::class);
-        $adminUser = $userRepository->findOneBy([]) ?? null;
-
         $gameRepository = $this->entityManager->getRepository(Game::class);
         $achievementRepository = $this->entityManager->getRepository(Achievement::class);
 
@@ -42,7 +39,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg',
                 'released_date' => new \DateTime('2017-02-24'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Cœur du Vide',
@@ -64,7 +60,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg',
                 'released_date' => new \DateTime('2015-05-18'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Lilas et groseilles à maquereau',
@@ -104,7 +99,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
                 'released_date' => new \DateTime('2022-02-25'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Margit le Déchu',
@@ -144,7 +138,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg',
                 'released_date' => new \DateTime('2018-01-25'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Cité abandonnée',
@@ -178,7 +171,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg',
                 'released_date' => new \DateTime('2020-12-10'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Le Fou',
@@ -212,7 +204,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg',
                 'released_date' => new \DateTime('2020-09-17'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Nul ne s\'échappe ?',
@@ -240,7 +231,6 @@ class SeedDatabaseCommand extends Command
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/620/header.jpg',
                 'released_date' => new \DateTime('2011-04-19'),
                 'is_dlc' => false,
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Réveil en fanfare',
@@ -269,7 +259,6 @@ class SeedDatabaseCommand extends Command
                 'released_date' => new \DateTime('2023-09-26'),
                 'is_dlc' => true,
                 'parent_title' => 'Cyberpunk 2077',
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Tous les hommes de la présidente',
@@ -298,7 +287,6 @@ class SeedDatabaseCommand extends Command
                 'released_date' => new \DateTime('2016-05-31'),
                 'is_dlc' => true,
                 'parent_title' => 'The Witcher 3: Wild Hunt',
-                'submission_status' => 'approved',
                 'achievements' => [
                     [
                         'title' => 'Un sorceleur dans le sud',
@@ -335,11 +323,7 @@ class SeedDatabaseCommand extends Command
                 $game->setCoverUrl($item['cover_url']);
                 $game->setReleasedDate($item['released_date']);
                 $game->setIsDlc($item['is_dlc']);
-                $game->setSubmissionStatus($item['submission_status']);
                 $game->setCreatedAt(new \DateTimeImmutable());
-                if ($adminUser) {
-                    $game->setSubmittedBy($adminUser);
-                }
 
                 if (!empty($item['parent_title'])) {
                     $parentGame = $gameRepository->findOneBy(['title' => $item['parent_title']]);

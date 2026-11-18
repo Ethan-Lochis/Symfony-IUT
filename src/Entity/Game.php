@@ -31,9 +31,6 @@ class Game
     #[ORM\Column(nullable: true)]
     private ?bool $isDlc = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $submissionStatus = null;
-
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -45,9 +42,6 @@ class Game
      */
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parentGame')]
     private Collection $games;
-
-    #[ORM\ManyToOne(inversedBy: 'games')]
-    private ?User $submittedBy = null;
 
     /**
      * @var Collection<int, Achievement>
@@ -133,18 +127,6 @@ class Game
         return $this;
     }
 
-    public function getSubmissionStatus(): ?string
-    {
-        return $this->submissionStatus;
-    }
-
-    public function setSubmissionStatus(?string $submissionStatus): static
-    {
-        $this->submissionStatus = $submissionStatus;
-
-        return $this;
-    }
-
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
@@ -195,18 +177,6 @@ class Game
                 $game->setParentGame(null);
             }
         }
-
-        return $this;
-    }
-
-    public function getSubmittedBy(): ?User
-    {
-        return $this->submittedBy;
-    }
-
-    public function setSubmittedBy(?User $submittedBy): static
-    {
-        $this->submittedBy = $submittedBy;
 
         return $this;
     }

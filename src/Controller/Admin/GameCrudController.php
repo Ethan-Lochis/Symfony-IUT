@@ -29,7 +29,6 @@ class GameCrudController extends AbstractCrudController
             DateField::new('releasedDate', 'Date de sortie'),
             BooleanField::new('isDlc', 'Est un DLC ?'),
             AssociationField::new('parentGame', 'Jeu de base (si DLC)'),
-            TextField::new('submissionStatus', 'Statut')->hideOnIndex(),
             DateTimeField::new('createdAt', 'Créé le')->hideOnForm(),
         ];
     }

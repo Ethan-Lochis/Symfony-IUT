@@ -49,12 +49,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeImmutable $deleted_at = null;
 
     /**
-     * @var Collection<int, Game>
-     */
-    #[ORM\OneToMany(targetEntity: Game::class, mappedBy: 'submittedBy')]
-    private Collection $games;
-
-    /**
      * @var Collection<int, UserAchievement>
      */
     #[ORM\OneToMany(targetEntity: UserAchievement::class, mappedBy: 'user')]
@@ -80,7 +74,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
-        $this->games = new ArrayCollection();
         $this->userAchievements = new ArrayCollection();
         $this->userGames = new ArrayCollection();
         $this->gameRequests = new ArrayCollection();
@@ -218,36 +211,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDeletedAt(?\DateTimeImmutable $deleted_at): static
     {
         $this->deleted_at = $deleted_at;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Game>
-     */
-    public function getGames(): Collection
-    {
-        return $this->games;
-    }
-
-    public function addGame(Game $game): static
-    {
-        if (!$this->games->contains($game)) {
-            $this->games->add($game);
-            $game->setSubmittedBy($this);
-        }
-
-        return $this;
-    }
-
-    public function removeGame(Game $game): static
-    {
-        if ($this->games->removeElement($game)) {
-            // set the owning side to null (unless already changed)
-            if ($game->getSubmittedBy() === $this) {
-                $game->setSubmittedBy(null);
-            }
-        }
 
         return $this;
     }
