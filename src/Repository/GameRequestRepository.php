@@ -22,7 +22,7 @@ class GameRequestRepository extends ServiceEntityRepository
     /**
      * @return Paginator<GameRequest>
      */
-    public function findWallRequests(?string $status = null, string $sortBy = 'popular', int $page = 1, int $limit = 12): Paginator
+    public function findWallRequests(?GameRequestStatus $status = null, string $sortBy = 'popular', int $page = 1, int $limit = 12): Paginator
     {
         $page = max(1, $page);
         $limit = max(1, $limit);
@@ -31,10 +31,9 @@ class GameRequestRepository extends ServiceEntityRepository
             ->leftJoin('gr.requestedBy', 'u')
             ->addSelect('u');
 
-        $statusEnum = $status ? GameRequestStatus::tryFrom($status) : null;
-        if ($statusEnum !== null) {
+        if ($status !== null) {
             $qb->andWhere('gr.status = :status')
-                ->setParameter('status', $statusEnum);
+                ->setParameter('status', $status);
         }
 
         if ($sortBy === 'recent') {
@@ -100,5 +99,55 @@ class GameRequestRepository extends ServiceEntityRepository
             ->setParameter('status', GameRequestStatus::PENDING)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * Ajoute ou retire le vote d'un utilisateur sans hydrater la collection $upvoters
+     * et resynchronise le compteur upvotesCount.
+     *
+     * @return array{isUpvoted: bool, upvotesCount: int}
+     */
+    public function toggleVoteAtomically(int $gameRequestId, int $userId): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+
+        $deleted = $conn->executeStatement(
+            'DELETE FROM game_request_votes WHERE game_request_id = :requestId AND user_id = :userId',
+            [
+                'requestId' => $gameRequestId,
+                'userId' => $userId,
+            ]
+        );
+
+        if ($deleted > 0) {
+            $isUpvoted = false;
+        } else {
+            $conn->executeStatement(
+                'INSERT INTO game_request_votes (game_request_id, user_id) VALUES (:requestId, :userId)',
+                [
+                    'requestId' => $gameRequestId,
+                    'userId' => $userId,
+                ]
+            );
+            $isUpvoted = true;
+        }
+
+        $upvotesCount = (int) $conn->fetchOne(
+            'SELECT COUNT(*) FROM game_request_votes WHERE game_request_id = :requestId',
+            ['requestId' => $gameRequestId]
+        );
+
+        $conn->executeStatement(
+            'UPDATE game_request SET upvotes_count = :count WHERE id = :requestId',
+            [
+                'count' => $upvotesCount,
+                'requestId' => $gameRequestId,
+            ]
+        );
+
+        return [
+            'isUpvoted' => $isUpvoted,
+            'upvotesCount' => $upvotesCount,
+        ];
     }
 }

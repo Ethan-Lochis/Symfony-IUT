@@ -64,13 +64,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, UserAchievement>
      */
-    #[ORM\OneToMany(targetEntity: UserAchievement::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserAchievement::class, mappedBy: 'user', cascade: ['remove'], orphanRemoval: true)]
     private Collection $userAchievements;
 
     /**
      * @var Collection<int, UserGame>
      */
-    #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: UserGame::class, mappedBy: 'user', cascade: ['remove'], orphanRemoval: true)]
     private Collection $userGames;
 
     /**

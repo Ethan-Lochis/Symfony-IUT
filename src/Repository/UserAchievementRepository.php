@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Game;
 use App\Entity\User;
 use App\Entity\UserAchievement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -65,5 +66,23 @@ class UserAchievementRepository extends ServiceEntityRepository
         }
 
         return $counts;
+    }
+
+    /**
+     * @return int[]
+     */
+    public function findUnlockedAchievementIdsForGame(User $user, Game $game): array
+    {
+        $ids = $this->createQueryBuilder('ua')
+            ->select('IDENTITY(ua.achievement)')
+            ->innerJoin('ua.achievement', 'a')
+            ->where('ua.user = :user')
+            ->andWhere('a.game = :game')
+            ->setParameter('user', $user)
+            ->setParameter('game', $game)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_map('intval', $ids);
     }
 }
