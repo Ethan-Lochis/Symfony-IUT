@@ -2,16 +2,15 @@
 
 namespace App\Controller;
 
+use App\Controller\Trait\SafeRedirectTrait;
 use App\Entity\GameRequest;
 use App\Entity\User;
 use App\Enum\GameRequestStatus;
 use App\Form\GameRequestType;
 use App\Repository\GameRequestRepository;
 use App\Service\GameRequestService;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,7 +19,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class GameRequestController extends AbstractController
 {
-    public const MAX_PENDING_REQUESTS = GameRequestService::MAX_PENDING_REQUESTS;
+    use SafeRedirectTrait;
+
     private const ITEMS_PER_PAGE = 12;
 
     #[Route('/game-requests', name: 'app_game_request_index', methods: ['GET'])]
@@ -34,10 +34,8 @@ final class GameRequestController extends AbstractController
             $sort = 'popular';
         }
 
-        $status = $request->query->get('status');
-        if ($status !== null && GameRequestStatus::tryFrom((string) $status) === null) {
-            $status = null;
-        }
+        $statusParam = $request->query->get('status');
+        $status = is_string($statusParam) ? GameRequestStatus::tryFrom($statusParam) : null;
 
         $page = max(1, $request->query->getInt('page', 1));
 
@@ -85,54 +83,44 @@ final class GameRequestController extends AbstractController
     public function vote(
         GameRequest $gameRequest,
         Request $request,
-        EntityManagerInterface $em,
+        GameRequestService $gameRequestService,
         #[CurrentUser] User $user,
     ): Response {
-        $token = $request->request->get('_token') ?: $request->headers->get('X-CSRF-TOKEN');
-        if (!$this->isCsrfTokenValid('vote_request_' . $gameRequest->getId(), (string) $token)) {
-            if ($this->wantsJson($request)) {
-                return new JsonResponse([
-                    'success' => false,
-                    'message' => 'Token CSRF invalide.',
-                ], Response::HTTP_FORBIDDEN);
-            }
-            $this->addFlash('danger', 'Action non autorisée (jeton invalide).');
-
-            return $this->redirectToRoute('app_game_request_index');
+        $token = $request->getPayload()->getString('_token') ?: (string) $request->headers->get('X-CSRF-TOKEN');
+        if (!$this->isCsrfTokenValid('vote_request_' . $gameRequest->getId(), $token)) {
+            return $this->respondInvalidCsrf(
+                $request,
+                'app_game_request_index',
+                message: 'Token CSRF invalide.',
+            );
         }
 
-        if ($gameRequest->getStatus() !== GameRequestStatus::PENDING) {
-            if ($this->wantsJson($request)) {
-                return new JsonResponse([
-                    'success' => false,
-                    'message' => 'Les votes sont clos pour cette demande.',
-                ], Response::HTTP_BAD_REQUEST);
-            }
-            $this->addFlash('warning', 'Les votes ne sont plus possibles sur les demandes déjà traitées.');
-
-            return $this->redirectToRoute('app_game_request_index');
+        try {
+            $result = $gameRequestService->toggleVote($gameRequest, $user);
+        } catch (\DomainException) {
+            return $this->respondToAction(
+                $request,
+                false,
+                $this->wantsJson($request)
+                    ? 'Les votes sont clos pour cette demande.'
+                    : 'Les votes ne sont plus possibles sur les demandes déjà traitées.',
+                'warning',
+                'app_game_request_index',
+                statusCode: Response::HTTP_BAD_REQUEST,
+            );
         }
 
-        if ($gameRequest->isUpvotedBy($user)) {
-            $gameRequest->removeUpvoter($user);
-            $isUpvoted = false;
-        } else {
-            $gameRequest->addUpvoter($user);
-            $isUpvoted = true;
-        }
-
-        $em->flush();
-
-        if ($this->wantsJson($request)) {
-            return new JsonResponse([
-                'success' => true,
-                'message' => $isUpvoted ? 'Vote enregistré.' : 'Vote retiré.',
-                'isUpvoted' => $isUpvoted,
-                'upvotesCount' => $gameRequest->getUpvotesCount(),
-            ]);
-        }
-
-        return $this->redirectToRoute('app_game_request_index');
+        return $this->respondToAction(
+            $request,
+            true,
+            $result['isUpvoted'] ? 'Vote enregistré.' : 'Vote retiré.',
+            '',
+            'app_game_request_index',
+            jsonData: [
+                'isUpvoted' => $result['isUpvoted'],
+                'upvotesCount' => $result['upvotesCount'],
+            ],
+        );
     }
 
     #[Route('/game-requests/{id}/delete', name: 'app_game_request_delete', methods: ['POST'])]
@@ -140,29 +128,21 @@ final class GameRequestController extends AbstractController
     public function delete(
         GameRequest $gameRequest,
         Request $request,
-        EntityManagerInterface $em,
+        GameRequestService $gameRequestService,
         #[CurrentUser] User $user,
     ): Response {
-        if ($gameRequest->getRequestedBy() !== $user) {
-            throw $this->createAccessDeniedException('Vous ne pouvez pas supprimer cette proposition.');
-        }
-
-        if ($gameRequest->getStatus() !== GameRequestStatus::PENDING) {
-            $this->addFlash('warning', 'Seules les demandes en attente peuvent être retirées.');
-
-            return $this->redirectToRoute('app_game_request_index');
-        }
-
-        if (!$this->isCsrfTokenValid('delete_request_' . $gameRequest->getId(), (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete_request_' . $gameRequest->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'Jeton CSRF invalide.');
 
             return $this->redirectToRoute('app_game_request_index');
         }
 
-        $em->remove($gameRequest);
-        $em->flush();
-
-        $this->addFlash('success', 'Votre proposition a bien été supprimée. Votre quota a été libéré.');
+        try {
+            $gameRequestService->deleteRequest($gameRequest, $user);
+            $this->addFlash('success', 'Votre proposition a bien été supprimée. Votre quota a été libéré.');
+        } catch (\DomainException) {
+            $this->addFlash('warning', 'Seules les demandes en attente peuvent être retirées.');
+        }
 
         return $this->redirectToRoute('app_game_request_index');
     }
@@ -171,7 +151,7 @@ final class GameRequestController extends AbstractController
         GameRequestRepository $gameRequestRepository,
         ?User $user,
         string $sort,
-        ?string $status,
+        ?GameRequestStatus $status,
         int $page,
         ?FormInterface $form = null,
         int $statusCode = Response::HTTP_OK,
@@ -210,16 +190,10 @@ final class GameRequestController extends AbstractController
             'maxPending' => GameRequestService::MAX_PENDING_REQUESTS,
             'canSubmit' => $canSubmit,
             'currentSort' => $sort,
-            'currentStatus' => $status,
+            'currentStatus' => $status?->value,
             'page' => $page,
             'totalPages' => $totalPages,
             'totalItems' => $totalItems,
         ], new Response(status: $statusCode));
-    }
-
-    private function wantsJson(Request $request): bool
-    {
-        return $request->isXmlHttpRequest()
-            || str_contains((string) $request->headers->get('Accept', ''), 'application/json');
     }
 }

@@ -4,7 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\GameRequest;
 use App\Enum\GameRequestStatus;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\GameRequestService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -29,6 +29,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class GameRequestCrudController extends AbstractCrudController
 {
+    public function __construct(
+        private readonly GameRequestService $gameRequestService,
+    ) {
+    }
+
     public static function getEntityFqcn(): string
     {
         return GameRequest::class;
@@ -113,13 +118,11 @@ class GameRequestCrudController extends AbstractCrudController
     public function approveRequest(
         AdminContext $context,
         Request $request,
-        EntityManagerInterface $em,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
         return $this->handleStatusTransition(
             $context,
             $request,
-            $em,
             $adminUrlGenerator,
             GameRequestStatus::APPROVED,
             'success',
@@ -131,13 +134,11 @@ class GameRequestCrudController extends AbstractCrudController
     public function rejectRequest(
         AdminContext $context,
         Request $request,
-        EntityManagerInterface $em,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
         return $this->handleStatusTransition(
             $context,
             $request,
-            $em,
             $adminUrlGenerator,
             GameRequestStatus::REJECTED,
             'warning',
@@ -148,7 +149,6 @@ class GameRequestCrudController extends AbstractCrudController
     private function handleStatusTransition(
         AdminContext $context,
         Request $request,
-        EntityManagerInterface $em,
         AdminUrlGenerator $adminUrlGenerator,
         GameRequestStatus $targetStatus,
         string $flashType,
@@ -157,7 +157,7 @@ class GameRequestCrudController extends AbstractCrudController
         /** @var GameRequest $gameRequest */
         $gameRequest = $context->getEntity()->getInstance();
 
-        if (!$this->isCsrfTokenValid('game_request_action_' . $gameRequest->getId(), (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('game_request_action_' . $gameRequest->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
 
             return $this->redirect($adminUrlGenerator
@@ -166,8 +166,7 @@ class GameRequestCrudController extends AbstractCrudController
                 ->generateUrl());
         }
 
-        $gameRequest->setStatus($targetStatus);
-        $em->flush();
+        $this->gameRequestService->transitionStatus($gameRequest, $targetStatus);
 
         $this->addFlash($flashType, sprintf($flashMessageFormat, $gameRequest->getTitle()));
 

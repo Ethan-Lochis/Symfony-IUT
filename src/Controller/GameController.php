@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\Game;
 use App\Entity\User;
-use App\Form\UserGameStatusType;
 use App\Repository\GameRepository;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
@@ -75,7 +74,6 @@ final class GameController extends AbstractController
     ): Response {
         $unlockedAchievementIds = [];
         $userGame = null;
-        $statusForm = null;
         $user = $this->getUser();
 
         if ($user instanceof User) {
@@ -84,31 +82,13 @@ final class GameController extends AbstractController
                 'game' => $game,
             ]);
 
-            if ($userGame) {
-                $statusForm = $this->createForm(UserGameStatusType::class, $userGame, [
-                    'action' => $this->generateUrl('app_user_game_status', ['id' => $game->getId()]),
-                ])->createView();
-            }
-
-            // Récupère les IDs des succès débloqués par l'utilisateur connecté pour ce jeu
-            $achievements = $game->getAchievements();
-            if (!$achievements->isEmpty()) {
-                $userAchievements = $userAchievementRepository->findBy([
-                    'user' => $user,
-                    'achievement' => $achievements->toArray(),
-                ]);
-
-                foreach ($userAchievements as $userAchievement) {
-                    $unlockedAchievementIds[] = $userAchievement->getAchievement()->getId();
-                }
-            }
+            $unlockedAchievementIds = $userAchievementRepository->findUnlockedAchievementIdsForGame($user, $game);
         }
 
         return $this->render('game/show.html.twig', [
             'game' => $game,
             'unlockedAchievementIds' => $unlockedAchievementIds,
             'userGame' => $userGame,
-            'statusForm' => $statusForm,
         ]);
     }
 }
