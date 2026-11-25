@@ -101,11 +101,11 @@ class GameRequestCrudController extends AbstractCrudController
                     'Validée' => GameRequestStatus::APPROVED,
                     'Rejetée' => GameRequestStatus::REJECTED,
                 ])
-                ->renderAsBadges(static fn (GameRequestStatus $status): string => match ($status) {
-                    GameRequestStatus::PENDING => 'warning',
-                    GameRequestStatus::APPROVED => 'success',
-                    GameRequestStatus::REJECTED => 'danger',
-                }),
+                ->renderAsBadges([
+                    GameRequestStatus::PENDING->value => 'warning',
+                    GameRequestStatus::APPROVED->value => 'success',
+                    GameRequestStatus::REJECTED->value => 'danger',
+                ]),
             UrlField::new('externalUrl', 'Lien externe')->hideOnIndex(),
             TextareaField::new('description', 'Description du demandeur')->hideOnIndex(),
             TextareaField::new('adminFeedback', 'Commentaire / Motif Admin'),
@@ -120,14 +120,27 @@ class GameRequestCrudController extends AbstractCrudController
         Request $request,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
-        return $this->handleStatusTransition(
+        $gameRequest = $this->validateAndTransition(
             $context,
             $request,
-            $adminUrlGenerator,
             GameRequestStatus::APPROVED,
             'success',
-            'La demande "%s" a été validée avec succès !'
+            'La demande "%s" a été validée ! Complétez maintenant les informations du jeu.'
         );
+
+        if ($gameRequest === null) {
+            return $this->redirect($adminUrlGenerator
+                ->setController(self::class)
+                ->setAction(Action::INDEX)
+                ->generateUrl());
+        }
+
+        return $this->redirect($adminUrlGenerator
+            ->setController(GameCrudController::class)
+            ->setAction(Action::NEW)
+            ->unset('entityId')
+            ->set('gameRequestId', $gameRequest->getId())
+            ->generateUrl());
     }
 
     #[AdminRoute(options: ['methods' => ['POST']])]
@@ -136,43 +149,39 @@ class GameRequestCrudController extends AbstractCrudController
         Request $request,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
-        return $this->handleStatusTransition(
+        $this->validateAndTransition(
             $context,
             $request,
-            $adminUrlGenerator,
             GameRequestStatus::REJECTED,
             'warning',
             'La demande "%s" a été rejetée.'
         );
+
+        return $this->redirect($adminUrlGenerator
+            ->setController(self::class)
+            ->setAction(Action::INDEX)
+            ->generateUrl());
     }
 
-    private function handleStatusTransition(
+    private function validateAndTransition(
         AdminContext $context,
         Request $request,
-        AdminUrlGenerator $adminUrlGenerator,
         GameRequestStatus $targetStatus,
         string $flashType,
         string $flashMessageFormat
-    ): Response {
+    ): ?GameRequest {
         /** @var GameRequest $gameRequest */
         $gameRequest = $context->getEntity()->getInstance();
 
         if (!$this->isCsrfTokenValid('game_request_action_' . $gameRequest->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
 
-            return $this->redirect($adminUrlGenerator
-                ->setController(self::class)
-                ->setAction(Action::INDEX)
-                ->generateUrl());
+            return null;
         }
 
         $this->gameRequestService->transitionStatus($gameRequest, $targetStatus);
-
         $this->addFlash($flashType, sprintf($flashMessageFormat, $gameRequest->getTitle()));
 
-        return $this->redirect($adminUrlGenerator
-            ->setController(self::class)
-            ->setAction(Action::INDEX)
-            ->generateUrl());
+        return $gameRequest;
     }
 }
