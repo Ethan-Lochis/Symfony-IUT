@@ -64,18 +64,17 @@ class GameRequest
     private ?User $requestedBy = null;
 
     /**
-     * @var Collection<int, User>
+     * @var Collection<int, GameRequestVote>
      */
-    #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'upvotedGameRequests')]
-    #[ORM\JoinTable(name: 'game_request_votes')]
-    private Collection $upvoters;
+    #[ORM\OneToMany(targetEntity: GameRequestVote::class, mappedBy: 'gameRequest', cascade: ['remove'], orphanRemoval: true)]
+    private Collection $votes;
 
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->status = GameRequestStatus::PENDING;
         $this->upvotesCount = 0;
-        $this->upvoters = new ArrayCollection();
+        $this->votes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -148,6 +147,13 @@ class GameRequest
         return $this->upvotesCount;
     }
 
+    public function setUpvotesCount(int $upvotesCount): static
+    {
+        $this->upvotesCount = $upvotesCount;
+
+        return $this;
+    }
+
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
@@ -191,39 +197,32 @@ class GameRequest
     }
 
     /**
-     * @return Collection<int, User>
+     * @return Collection<int, GameRequestVote>
      */
-    public function getUpvoters(): Collection
+    public function getVotes(): Collection
     {
-        return $this->upvoters;
+        return $this->votes;
     }
 
-    public function addUpvoter(User $upvoter): static
+    public function addVote(GameRequestVote $vote): static
     {
-        if (!$this->upvoters->contains($upvoter)) {
-            $this->upvoters->add($upvoter);
-            $this->upvotesCount = $this->upvoters->count();
+        if (!$this->votes->contains($vote)) {
+            $this->votes->add($vote);
+            $vote->setGameRequest($this);
         }
 
         return $this;
     }
 
-    public function removeUpvoter(User $upvoter): static
+    public function removeVote(GameRequestVote $vote): static
     {
-        if ($this->upvoters->removeElement($upvoter)) {
-            $this->upvotesCount = $this->upvoters->count();
+        if ($this->votes->removeElement($vote)) {
+            if ($vote->getGameRequest() === $this) {
+                $vote->setGameRequest(null);
+            }
         }
 
         return $this;
-    }
-
-    public function isUpvotedBy(?User $user): bool
-    {
-        if (!$user) {
-            return false;
-        }
-
-        return $this->upvoters->contains($user);
     }
 }
 

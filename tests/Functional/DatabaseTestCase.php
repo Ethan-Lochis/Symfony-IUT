@@ -5,6 +5,7 @@ namespace App\Tests\Functional;
 use App\Entity\Achievement;
 use App\Entity\Game;
 use App\Entity\GameRequest;
+use App\Entity\GameRequestVote;
 use App\Entity\User;
 use App\Entity\UserAchievement;
 use App\Entity\UserGame;
@@ -125,9 +126,14 @@ abstract class DatabaseTestCase extends WebTestCase
             ->setDescription('Please add this game.')
             ->setRequestedBy($user)
             ->setStatus($status)
-            ->addUpvoter($user);
+            ->setUpvotesCount(1);
+
+        $vote = (new GameRequestVote())
+            ->setGameRequest($gr)
+            ->setUser($user);
 
         $this->em->persist($gr);
+        $this->em->persist($vote);
         $this->em->flush();
 
         return $gr;

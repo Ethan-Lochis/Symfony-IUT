@@ -4,22 +4,20 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\RegistrationFormType;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\UserAccountService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-class RegistrationController extends AbstractController
+final class RegistrationController extends AbstractController
 {
-    #[Route('/register', name: 'app_register')]
+    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(
         Request $request,
-        UserPasswordHasherInterface $userPasswordHasher,
+        UserAccountService $userAccountService,
         Security $security,
-        EntityManagerInterface $entityManager,
     ): Response {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_home');
@@ -32,14 +30,7 @@ class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
-            $now = new \DateTimeImmutable();
-
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-            $user->setCreatedAt($now);
-            $user->setCguAgreedAt($now);
-
-            $entityManager->persist($user);
-            $entityManager->flush();
+            $userAccountService->register($user, $plainPassword);
 
             $this->addFlash('success', 'Bienvenue sur Compltd ! Votre compte a bien été créé.');
 

@@ -19,15 +19,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DashboardController extends AbstractDashboardController
 {
     public function __construct(
-        private readonly GameRequestRepository $gameRequestRepository
+        private readonly GameRequestRepository $gameRequestRepository,
+        private readonly AdminUrlGenerator $adminUrlGenerator,
     ) {
     }
 
     public function index(): Response
     {
         // Redirige automatique depuis /admin
-        $adminUrlGenerator = $this->container->get(AdminUrlGenerator::class);
-        return $this->redirect($adminUrlGenerator->setController(GameCrudController::class)->generateUrl());
+        return $this->redirect($this->adminUrlGenerator->setController(GameCrudController::class)->generateUrl());
     }
 
     public function configureDashboard(): Dashboard

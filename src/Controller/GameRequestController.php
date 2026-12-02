@@ -2,13 +2,13 @@
 
 namespace App\Controller;
 
-use App\Controller\Trait\SafeRedirectTrait;
 use App\Entity\GameRequest;
 use App\Entity\User;
 use App\Enum\GameRequestStatus;
 use App\Form\GameRequestType;
 use App\Repository\GameRequestRepository;
 use App\Service\GameRequestService;
+use App\Service\Http\ActionResponder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,9 +19,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class GameRequestController extends AbstractController
 {
-    use SafeRedirectTrait;
-
     private const ITEMS_PER_PAGE = 12;
+
+    public function __construct(
+        private readonly ActionResponder $actionResponder,
+    ) {
+    }
 
     #[Route('/game-requests', name: 'app_game_request_index', methods: ['GET'])]
     public function index(
@@ -74,7 +77,6 @@ final class GameRequestController extends AbstractController
             null,
             1,
             $form,
-            Response::HTTP_UNPROCESSABLE_ENTITY,
         );
     }
 
@@ -86,9 +88,9 @@ final class GameRequestController extends AbstractController
         GameRequestService $gameRequestService,
         #[CurrentUser] User $user,
     ): Response {
-        $token = $request->getPayload()->getString('_token') ?: (string) $request->headers->get('X-CSRF-TOKEN');
+        $token = $request->getPayload()->getString('_token');
         if (!$this->isCsrfTokenValid('vote_request_' . $gameRequest->getId(), $token)) {
-            return $this->respondInvalidCsrf(
+            return $this->actionResponder->invalidCsrf(
                 $request,
                 'app_game_request_index',
                 message: 'Token CSRF invalide.',
@@ -98,38 +100,36 @@ final class GameRequestController extends AbstractController
         try {
             $result = $gameRequestService->toggleVote($gameRequest, $user);
         } catch (\DomainException) {
-            return $this->respondToAction(
+            $message = $this->actionResponder->wantsJson($request)
+                ? 'Les votes sont clos pour cette demande.'
+                : 'Les votes ne sont plus possibles sur les demandes déjà traitées.';
+
+            return $this->actionResponder->error(
                 $request,
-                false,
-                $this->wantsJson($request)
-                    ? 'Les votes sont clos pour cette demande.'
-                    : 'Les votes ne sont plus possibles sur les demandes déjà traitées.',
-                'warning',
+                $message,
                 'app_game_request_index',
-                statusCode: Response::HTTP_BAD_REQUEST,
+                flashType: 'warning',
             );
         }
 
-        return $this->respondToAction(
+        return $this->actionResponder->success(
             $request,
-            true,
-            $result['isUpvoted'] ? 'Vote enregistré.' : 'Vote retiré.',
-            '',
+            $result->isUpvoted ? 'Vote enregistré.' : 'Vote retiré.',
             'app_game_request_index',
             jsonData: [
-                'isUpvoted' => $result['isUpvoted'],
-                'upvotesCount' => $result['upvotesCount'],
+                'isUpvoted' => $result->isUpvoted,
+                'upvotesCount' => $result->upvotesCount,
             ],
+            flashType: null,
         );
     }
 
     #[Route('/game-requests/{id}/delete', name: 'app_game_request_delete', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted('GAME_REQUEST_DELETE', subject: 'gameRequest')]
     public function delete(
         GameRequest $gameRequest,
         Request $request,
         GameRequestService $gameRequestService,
-        #[CurrentUser] User $user,
     ): Response {
         if (!$this->isCsrfTokenValid('delete_request_' . $gameRequest->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'Jeton CSRF invalide.');
@@ -138,7 +138,7 @@ final class GameRequestController extends AbstractController
         }
 
         try {
-            $gameRequestService->deleteRequest($gameRequest, $user);
+            $gameRequestService->deleteRequest($gameRequest);
             $this->addFlash('success', 'Votre proposition a bien été supprimée. Votre quota a été libéré.');
         } catch (\DomainException) {
             $this->addFlash('warning', 'Seules les demandes en attente peuvent être retirées.');
@@ -154,7 +154,6 @@ final class GameRequestController extends AbstractController
         ?GameRequestStatus $status,
         int $page,
         ?FormInterface $form = null,
-        int $statusCode = Response::HTTP_OK,
     ): Response {
         $paginator = $gameRequestRepository->findWallRequests($status, $sort, $page, self::ITEMS_PER_PAGE);
         $totalItems = count($paginator);
@@ -164,7 +163,6 @@ final class GameRequestController extends AbstractController
         $pendingCount = 0;
         $canSubmit = false;
         $upvotedRequestIds = [];
-        $formView = null;
 
         if ($user !== null) {
             $pendingCount = $gameRequestRepository->countPendingByUser($user);
@@ -179,13 +177,12 @@ final class GameRequestController extends AbstractController
             $form ??= $this->createForm(GameRequestType::class, new GameRequest(), [
                 'action' => $this->generateUrl('app_game_request_submit'),
             ]);
-            $formView = $form->createView();
         }
 
         return $this->render('game_request/index.html.twig', [
             'gameRequests' => $gameRequests,
             'upvotedRequestIds' => $upvotedRequestIds,
-            'form' => $formView,
+            'form' => $form,
             'pendingCount' => $pendingCount,
             'maxPending' => GameRequestService::MAX_PENDING_REQUESTS,
             'canSubmit' => $canSubmit,
@@ -194,6 +191,6 @@ final class GameRequestController extends AbstractController
             'page' => $page,
             'totalPages' => $totalPages,
             'totalItems' => $totalItems,
-        ], new Response(status: $statusCode));
+        ]);
     }
 }

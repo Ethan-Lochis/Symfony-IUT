@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit\Service;
 
+use App\Dto\ToggleGameResult;
 use App\Entity\Achievement;
 use App\Entity\Game;
 use App\Entity\User;
@@ -35,15 +36,16 @@ final class UserLibraryServiceTest extends TestCase
             ->with(['user' => $user, 'game' => $game])
             ->willReturn(null);
 
-        $userAchievementRepo = $this->createStub(UserAchievementRepository::class);
+        $userAchievementRepo = $this->createMock(UserAchievementRepository::class);
+        $userAchievementRepo->expects(self::never())->method('deleteForUserAndGame');
         $service = new UserLibraryService($em, $userGameRepo, $userAchievementRepo);
 
         $result = $service->toggleGame($user, $game);
 
-        self::assertSame([
-            'inLibrary' => true,
-            'status' => UserGameStatus::BACKLOG,
-        ], $result);
+        self::assertEquals(new ToggleGameResult(
+            inLibrary: true,
+            status: UserGameStatus::BACKLOG,
+        ), $result);
     }
 
     public function testToggleGameRemovesFromLibraryWhenPresent(): void
@@ -62,15 +64,18 @@ final class UserLibraryServiceTest extends TestCase
             ->with(['user' => $user, 'game' => $game])
             ->willReturn($existing);
 
-        $userAchievementRepo = $this->createStub(UserAchievementRepository::class);
+        $userAchievementRepo = $this->createMock(UserAchievementRepository::class);
+        $userAchievementRepo->expects(self::once())
+            ->method('deleteForUserAndGame')
+            ->with($user, $game);
         $service = new UserLibraryService($em, $userGameRepo, $userAchievementRepo);
 
         $result = $service->toggleGame($user, $game);
 
-        self::assertSame([
-            'inLibrary' => false,
-            'status' => null,
-        ], $result);
+        self::assertEquals(new ToggleGameResult(
+            inLibrary: false,
+            status: null,
+        ), $result);
     }
 
     public function testUpdateStatusThrowsDomainExceptionWhenGameNotInLibrary(): void

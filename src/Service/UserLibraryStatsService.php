@@ -2,6 +2,9 @@
 
 namespace App\Service;
 
+use App\Dto\GameAchievementStats;
+use App\Dto\LibraryOverview;
+use App\Dto\ProfileStats;
 use App\Entity\User;
 use App\Enum\UserGameStatus;
 use App\Entity\UserGame;
@@ -23,24 +26,15 @@ final readonly class UserLibraryStatsService
 
     /**
      * Returns the user's library games, per-game achievement stats, and status counts.
-     *
-     * @return array{
-     *     userGames: UserGame[],
-     *     gameStats: array<int, array{total: int, unlocked: int, percent: int}>,
-     *     statusCounts: array{all: int, backlog: int, in_progress: int, completed: int, abandoned: int},
-     * }
      */
-    public function getLibraryOverview(User $user): array
+    public function getLibraryOverview(User $user): LibraryOverview
     {
         ['userGames' => $userGames, 'totalByGame' => $totalByGame, 'unlockedByGame' => $unlockedByGame] = $this->loadUserGameAchievementCounts($user);
 
-        $statusCounts = [
-            'all' => count($userGames),
-            UserGameStatus::BACKLOG->value => 0,
-            UserGameStatus::IN_PROGRESS->value => 0,
-            UserGameStatus::COMPLETED->value => 0,
-            UserGameStatus::ABANDONED->value => 0,
-        ];
+        $statusCounts = ['all' => count($userGames)];
+        foreach (UserGameStatus::cases() as $case) {
+            $statusCounts[$case->value] = 0;
+        }
 
         $gameStats = [];
 
@@ -58,32 +52,24 @@ final readonly class UserLibraryStatsService
             $total = $totalByGame[$gameId] ?? 0;
             $unlocked = $unlockedByGame[$gameId] ?? 0;
 
-            $gameStats[$gameId] = [
-                'total' => $total,
-                'unlocked' => $unlocked,
-                'percent' => $total > 0 ? (int) round(($unlocked / $total) * 100) : 0,
-            ];
+            $gameStats[$gameId] = new GameAchievementStats(
+                total: $total,
+                unlocked: $unlocked,
+                percent: $total > 0 ? (int) round(($unlocked / $total) * 100) : 0,
+            );
         }
 
-        return [
-            'userGames' => $userGames,
-            'gameStats' => $gameStats,
-            'statusCounts' => $statusCounts,
-        ];
+        return new LibraryOverview(
+            userGames: $userGames,
+            gameStats: $gameStats,
+            statusCounts: $statusCounts,
+        );
     }
 
     /**
      * Returns aggregated progression KPIs for the user's profile page.
-     *
-     * @return array{
-     *     totalGames: int,
-     *     totalAchievementsUnlocked: int,
-     *     totalAchievementsPossible: int,
-     *     completed100PercentGames: int,
-     *     globalCompletionPercent: int,
-     * }
      */
-    public function getProfileStats(User $user): array
+    public function getProfileStats(User $user): ProfileStats
     {
         ['userGames' => $userGames, 'gameIds' => $gameIds, 'totalByGame' => $totalByGame, 'unlockedByGame' => $unlockedByGame] = $this->loadUserGameAchievementCounts($user);
 
@@ -105,13 +91,13 @@ final readonly class UserLibraryStatsService
             ? (int) round(($totalAchievementsUnlocked / $totalAchievementsPossible) * 100)
             : 0;
 
-        return [
-            'totalGames' => count($userGames),
-            'totalAchievementsUnlocked' => $totalAchievementsUnlocked,
-            'totalAchievementsPossible' => $totalAchievementsPossible,
-            'completed100PercentGames' => $completed100PercentGames,
-            'globalCompletionPercent' => $globalCompletionPercent,
-        ];
+        return new ProfileStats(
+            totalGames: count($userGames),
+            totalAchievementsUnlocked: $totalAchievementsUnlocked,
+            totalAchievementsPossible: $totalAchievementsPossible,
+            completed100PercentGames: $completed100PercentGames,
+            globalCompletionPercent: $globalCompletionPercent,
+        );
     }
 
     /**

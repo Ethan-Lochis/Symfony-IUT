@@ -13,7 +13,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_ADMIN')]
 class UserCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string
@@ -54,7 +56,7 @@ class UserCrudController extends AbstractCrudController
             DateTimeField::new('createdAt', 'Inscrit le')->hideOnForm(),
             DateTimeField::new('cguAgreedAt', 'CGU acceptées le')->hideOnForm()->hideOnIndex(),
             DateTimeField::new('inactivatedAt', 'Désactivé le')->hideOnIndex(),
-            DateTimeField::new('deletedAt', 'Supprimé le')->hideOnIndex(),
+            DateTimeField::new('deletedAt', 'Supprimé le')->hideOnIndex()->hideOnForm(),
         ];
     }
 
