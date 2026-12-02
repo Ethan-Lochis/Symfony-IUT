@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Dto\ToggleGameResult;
 use App\Entity\Achievement;
 use App\Entity\Game;
 use App\Entity\User;
@@ -23,10 +24,8 @@ final readonly class UserLibraryService
 
     /**
      * Ajoute ou retire un jeu de la bibliothèque de l'utilisateur.
-     *
-     * @return array{inLibrary: bool, status: ?UserGameStatus}
      */
-    public function toggleGame(User $user, Game $game): array
+    public function toggleGame(User $user, Game $game): ToggleGameResult
     {
         $existing = $this->userGameRepository->findOneBy([
             'user' => $user,
@@ -41,19 +40,20 @@ final readonly class UserLibraryService
             $this->em->persist($userGame);
             $this->em->flush();
 
-            return [
-                'inLibrary' => true,
-                'status' => $userGame->getStatus(),
-            ];
+            return new ToggleGameResult(
+                inLibrary: true,
+                status: $userGame->getStatus(),
+            );
         }
 
+        $this->userAchievementRepository->deleteForUserAndGame($user, $game);
         $this->em->remove($existing);
         $this->em->flush();
 
-        return [
-            'inLibrary' => false,
-            'status' => null,
-        ];
+        return new ToggleGameResult(
+            inLibrary: false,
+            status: null,
+        );
     }
 
     /**

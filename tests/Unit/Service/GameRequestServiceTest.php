@@ -2,14 +2,17 @@
 
 namespace App\Tests\Unit\Service;
 
+use App\Dto\VoteResult;
 use App\Entity\GameRequest;
+use App\Entity\GameRequestVote;
 use App\Entity\User;
 use App\Enum\GameRequestStatus;
 use App\Repository\GameRequestRepository;
+use App\Repository\GameRequestVoteRepository;
 use App\Service\GameRequestService;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 final class GameRequestServiceTest extends TestCase
 {
@@ -19,7 +22,8 @@ final class GameRequestServiceTest extends TestCase
         $em->expects(self::never())->method('wrapInTransaction');
 
         $repo = $this->createStub(GameRequestRepository::class);
-        $service = new GameRequestService($em, $repo);
+        $voteRepo = $this->createStub(GameRequestVoteRepository::class);
+        $service = new GameRequestService($em, $repo, $voteRepo);
 
         $gameRequest = (new GameRequest())->setStatus(GameRequestStatus::APPROVED);
         $user = new User();
@@ -32,7 +36,8 @@ final class GameRequestServiceTest extends TestCase
     {
         $em = $this->createStub(EntityManagerInterface::class);
         $repo = $this->createStub(GameRequestRepository::class);
-        $service = new GameRequestService($em, $repo);
+        $voteRepo = $this->createStub(GameRequestVoteRepository::class);
+        $service = new GameRequestService($em, $repo, $voteRepo);
 
         $gameRequest = (new GameRequest())->setStatus(GameRequestStatus::PENDING);
         $user = new User();
@@ -41,7 +46,7 @@ final class GameRequestServiceTest extends TestCase
         $service->toggleVote($gameRequest, $user);
     }
 
-    public function testToggleVoteDelegatesAtomicallyInTransaction(): void
+    public function testToggleVoteAddsVoteWhenNotYetVoted(): void
     {
         $gameRequest = (new GameRequest())->setStatus(GameRequestStatus::PENDING);
         $this->setEntityId($gameRequest, 42);
@@ -53,36 +58,80 @@ final class GameRequestServiceTest extends TestCase
         $em->expects(self::once())
             ->method('wrapInTransaction')
             ->willReturnCallback(static fn (callable $callback): mixed => $callback($em));
-
-        $repo = $this->createMock(GameRequestRepository::class);
-        $repo->expects(self::once())
-            ->method('toggleVoteAtomically')
-            ->with(42, 7)
-            ->willReturn(['isUpvoted' => true, 'upvotesCount' => 5]);
-
-        $service = new GameRequestService($em, $repo);
-        $result = $service->toggleVote($gameRequest, $user);
-
-        self::assertSame(['isUpvoted' => true, 'upvotesCount' => 5], $result);
-    }
-
-    public function testDeleteRequestThrowsAccessDeniedForNonOwner(): void
-    {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects(self::never())->method('remove');
-        $em->expects(self::never())->method('flush');
+        $em->expects(self::once())
+            ->method('find')
+            ->with(GameRequest::class, 42, LockMode::PESSIMISTIC_WRITE)
+            ->willReturn($gameRequest);
+        $em->expects(self::once())
+            ->method('persist')
+            ->with(self::callback(static fn (mixed $entity): bool => $entity instanceof GameRequestVote
+                && $entity->getGameRequest() === $gameRequest
+                && $entity->getUser() === $user));
+        $em->expects(self::exactly(2))->method('flush');
 
         $repo = $this->createStub(GameRequestRepository::class);
-        $service = new GameRequestService($em, $repo);
+        $voteRepo = $this->createMock(GameRequestVoteRepository::class);
+        $voteRepo->expects(self::once())
+            ->method('findOneByRequestAndUser')
+            ->with($gameRequest, $user)
+            ->willReturn(null);
+        $voteRepo->expects(self::once())
+            ->method('countByGameRequest')
+            ->with($gameRequest)
+            ->willReturn(5);
 
-        $owner = new User();
-        $other = new User();
-        $gameRequest = (new GameRequest())
-            ->setRequestedBy($owner)
-            ->setStatus(GameRequestStatus::PENDING);
+        $service = new GameRequestService($em, $repo, $voteRepo);
+        $result = $service->toggleVote($gameRequest, $user);
 
-        $this->expectException(AccessDeniedException::class);
-        $service->deleteRequest($gameRequest, $other);
+        self::assertInstanceOf(VoteResult::class, $result);
+        self::assertTrue($result->isUpvoted);
+        self::assertSame(5, $result->upvotesCount);
+        self::assertSame(5, $gameRequest->getUpvotesCount());
+    }
+
+    public function testToggleVoteRemovesVoteWhenAlreadyVoted(): void
+    {
+        $gameRequest = (new GameRequest())->setStatus(GameRequestStatus::PENDING);
+        $this->setEntityId($gameRequest, 42);
+
+        $user = new User();
+        $this->setEntityId($user, 7);
+
+        $existingVote = (new GameRequestVote())
+            ->setGameRequest($gameRequest)
+            ->setUser($user);
+
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects(self::once())
+            ->method('wrapInTransaction')
+            ->willReturnCallback(static fn (callable $callback): mixed => $callback($em));
+        $em->expects(self::once())
+            ->method('find')
+            ->with(GameRequest::class, 42, LockMode::PESSIMISTIC_WRITE)
+            ->willReturn($gameRequest);
+        $em->expects(self::once())
+            ->method('remove')
+            ->with($existingVote);
+        $em->expects(self::exactly(2))->method('flush');
+
+        $repo = $this->createStub(GameRequestRepository::class);
+        $voteRepo = $this->createMock(GameRequestVoteRepository::class);
+        $voteRepo->expects(self::once())
+            ->method('findOneByRequestAndUser')
+            ->with($gameRequest, $user)
+            ->willReturn($existingVote);
+        $voteRepo->expects(self::once())
+            ->method('countByGameRequest')
+            ->with($gameRequest)
+            ->willReturn(2);
+
+        $service = new GameRequestService($em, $repo, $voteRepo);
+        $result = $service->toggleVote($gameRequest, $user);
+
+        self::assertInstanceOf(VoteResult::class, $result);
+        self::assertFalse($result->isUpvoted);
+        self::assertSame(2, $result->upvotesCount);
+        self::assertSame(2, $gameRequest->getUpvotesCount());
     }
 
     public function testDeleteRequestThrowsDomainExceptionWhenNotPending(): void
@@ -92,7 +141,8 @@ final class GameRequestServiceTest extends TestCase
         $em->expects(self::never())->method('flush');
 
         $repo = $this->createStub(GameRequestRepository::class);
-        $service = new GameRequestService($em, $repo);
+        $voteRepo = $this->createStub(GameRequestVoteRepository::class);
+        $service = new GameRequestService($em, $repo, $voteRepo);
 
         $owner = new User();
         $gameRequest = (new GameRequest())
@@ -100,10 +150,10 @@ final class GameRequestServiceTest extends TestCase
             ->setStatus(GameRequestStatus::REJECTED);
 
         $this->expectException(\DomainException::class);
-        $service->deleteRequest($gameRequest, $owner);
+        $service->deleteRequest($gameRequest);
     }
 
-    public function testDeleteRequestRemovesAndFlushesForOwnerWhenPending(): void
+    public function testDeleteRequestRemovesAndFlushesWhenPending(): void
     {
         $owner = new User();
         $gameRequest = (new GameRequest())
@@ -115,9 +165,10 @@ final class GameRequestServiceTest extends TestCase
         $em->expects(self::once())->method('flush');
 
         $repo = $this->createStub(GameRequestRepository::class);
-        $service = new GameRequestService($em, $repo);
+        $voteRepo = $this->createStub(GameRequestVoteRepository::class);
+        $service = new GameRequestService($em, $repo, $voteRepo);
 
-        $service->deleteRequest($gameRequest, $owner);
+        $service->deleteRequest($gameRequest);
     }
 
     public function testTransitionStatusUpdatesStatusAndFlushes(): void
@@ -128,7 +179,8 @@ final class GameRequestServiceTest extends TestCase
         $em->expects(self::once())->method('flush');
 
         $repo = $this->createStub(GameRequestRepository::class);
-        $service = new GameRequestService($em, $repo);
+        $voteRepo = $this->createStub(GameRequestVoteRepository::class);
+        $service = new GameRequestService($em, $repo, $voteRepo);
 
         $service->transitionStatus($gameRequest, GameRequestStatus::APPROVED);
 

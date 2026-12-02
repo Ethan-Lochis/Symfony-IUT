@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Game;
 use App\Entity\User;
 use App\Repository\GameRepository;
 use App\Repository\UserAchievementRepository;
@@ -11,14 +10,16 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final class GameController extends AbstractController
 {
-    #[Route('/games', name: 'app_game_index')]
+    #[Route('/games', name: 'app_game_index', methods: ['GET'])]
     public function index(
         Request $request,
         GameRepository $gameRepository,
-        UserGameRepository $userGameRepository
+        UserGameRepository $userGameRepository,
+        #[CurrentUser] ?User $user = null,
     ): Response {
         $search = trim($request->query->get('q', ''));
         $page = max(1, $request->query->getInt('page', 1));
@@ -30,10 +31,9 @@ final class GameController extends AbstractController
         $hasMore = $page < $totalPages;
         $games = iterator_to_array($paginator);
 
-        $user = $this->getUser();
         $userGamesByGameId = [];
 
-        if ($user instanceof User && !empty($games)) {
+        if ($user !== null && !empty($games)) {
             $userGames = $userGameRepository->findBy([
                 'user' => $user,
                 'game' => $games,
@@ -65,18 +65,23 @@ final class GameController extends AbstractController
         ]);
     }
 
-    
-    #[Route('/game/{id}', name: 'app_game_show')]
+    #[Route('/game/{id}', name: 'app_game_show', methods: ['GET'])]
     public function show(
-        Game $game,
+        int $id,
+        GameRepository $gameRepository,
         UserAchievementRepository $userAchievementRepository,
-        UserGameRepository $userGameRepository
+        UserGameRepository $userGameRepository,
+        #[CurrentUser] ?User $user = null,
     ): Response {
+        $game = $gameRepository->findWithDetails($id);
+        if ($game === null) {
+            throw $this->createNotFoundException('Jeu introuvable.');
+        }
+
         $unlockedAchievementIds = [];
         $userGame = null;
-        $user = $this->getUser();
 
-        if ($user instanceof User) {
+        if ($user !== null) {
             $userGame = $userGameRepository->findOneBy([
                 'user' => $user,
                 'game' => $game,

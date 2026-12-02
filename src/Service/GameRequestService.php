@@ -2,12 +2,15 @@
 
 namespace App\Service;
 
+use App\Dto\VoteResult;
 use App\Entity\GameRequest;
+use App\Entity\GameRequestVote;
 use App\Entity\User;
 use App\Enum\GameRequestStatus;
 use App\Repository\GameRequestRepository;
+use App\Repository\GameRequestVoteRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 final class GameRequestService
 {
@@ -16,6 +19,7 @@ final class GameRequestService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly GameRequestRepository $gameRequestRepository,
+        private readonly GameRequestVoteRepository $gameRequestVoteRepository,
     ) {
     }
 
@@ -38,22 +42,25 @@ final class GameRequestService
 
             $gameRequest->setRequestedBy($user);
             $gameRequest->setStatus(GameRequestStatus::PENDING);
-            // Auto-vote du créateur (+1 par défaut)
-            $gameRequest->addUpvoter($user);
+            $gameRequest->setUpvotesCount(1);
 
             $this->em->persist($gameRequest);
+
+            // Auto-vote du créateur (+1 par défaut)
+            $vote = (new GameRequestVote())
+                ->setGameRequest($gameRequest)
+                ->setUser($user);
+            $this->em->persist($vote);
         });
     }
 
     /**
      * Ajoute ou retire le vote d'un utilisateur sur une proposition en attente,
-     * de manière atomique sans hydrater la collection $upvoters.
-     *
-     * @return array{isUpvoted: bool, upvotesCount: int}
+     * de manière atomique via un verrou pessimiste et Doctrine ORM.
      *
      * @throws \DomainException si la proposition n'est plus en attente
      */
-    public function toggleVote(GameRequest $gameRequest, User $user): array
+    public function toggleVote(GameRequest $gameRequest, User $user): VoteResult
     {
         if ($gameRequest->getStatus() !== GameRequestStatus::PENDING) {
             throw new \DomainException('Les votes ne sont plus possibles sur les demandes déjà traitées.');
@@ -65,23 +72,50 @@ final class GameRequestService
             throw new \LogicException('La proposition et l\'utilisateur doivent être persistés avant de voter.');
         }
 
-        return $this->em->wrapInTransaction(
-            fn (): array => $this->gameRequestRepository->toggleVoteAtomically($gameRequestId, $userId)
-        );
+        return $this->em->wrapInTransaction(function () use ($gameRequestId, $user): VoteResult {
+            $lockedRequest = $this->em->find(GameRequest::class, $gameRequestId, LockMode::PESSIMISTIC_WRITE);
+            if ($lockedRequest === null) {
+                throw new \LogicException('La proposition de jeu est introuvable.');
+            }
+
+            if ($lockedRequest->getStatus() !== GameRequestStatus::PENDING) {
+                throw new \DomainException('Les votes ne sont plus possibles sur les demandes déjà traitées.');
+            }
+
+            $existingVote = $this->gameRequestVoteRepository->findOneByRequestAndUser($lockedRequest, $user);
+
+            if ($existingVote !== null) {
+                $this->em->remove($existingVote);
+                $isUpvoted = false;
+            } else {
+                $vote = (new GameRequestVote())
+                    ->setGameRequest($lockedRequest)
+                    ->setUser($user);
+                $this->em->persist($vote);
+                $isUpvoted = true;
+            }
+
+            $this->em->flush();
+
+            $upvotesCount = $this->gameRequestVoteRepository->countByGameRequest($lockedRequest);
+            $lockedRequest->setUpvotesCount($upvotesCount);
+            $this->em->flush();
+
+            return new VoteResult(
+                isUpvoted: $isUpvoted,
+                upvotesCount: $upvotesCount,
+            );
+        });
     }
 
     /**
-     * Supprime une proposition en attente appartenant à l'utilisateur.
+     * Supprime une proposition en attente.
+     * L'autorisation est vérifiée en amont par GameRequestVoter (GAME_REQUEST_DELETE).
      *
-     * @throws AccessDeniedException si l'utilisateur n'est pas l'auteur de la proposition
      * @throws \DomainException si la proposition n'est plus en attente
      */
-    public function deleteRequest(GameRequest $gameRequest, User $user): void
+    public function deleteRequest(GameRequest $gameRequest): void
     {
-        if ($gameRequest->getRequestedBy() !== $user) {
-            throw new AccessDeniedException('Vous ne pouvez pas supprimer cette proposition.');
-        }
-
         if ($gameRequest->getStatus() !== GameRequestStatus::PENDING) {
             throw new \DomainException('Seules les demandes en attente peuvent être retirées.');
         }

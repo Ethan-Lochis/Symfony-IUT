@@ -43,6 +43,24 @@ class GameRepository extends ServiceEntityRepository
     }
 
     /**
+     * Fetch a game with its achievements, parent game, and DLCs in one query.
+     */
+    public function findWithDetails(int $id): ?Game
+    {
+        return $this->createQueryBuilder('g')
+            ->leftJoin('g.achievements', 'a')
+            ->addSelect('a')
+            ->leftJoin('g.parentGame', 'pg')
+            ->addSelect('pg')
+            ->leftJoin('g.games', 'dlc')
+            ->addSelect('dlc')
+            ->where('g.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * Fetch the most recent games.
      *
      * @return Game[]

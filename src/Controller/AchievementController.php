@@ -29,27 +29,24 @@ final class AchievementController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
 
+        $gameId = $game->getId();
         $submittedToken = $request->getPayload()->getString('_token');
         if (!$this->isCsrfTokenValid('achievement_unlock_' . $achievement->getId(), $submittedToken)) {
             $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
 
-            return $this->redirectToRoute('app_game_show', [
-                'id' => $game->getId(),
-            ]);
+            return $this->redirectToRoute('app_game_show', ['id' => $gameId]);
         }
 
         try {
             $unlocked = $userLibraryService->toggleAchievement($user, $achievement);
             $this->addFlash(
                 $unlocked ? 'success' : 'info',
-                $unlocked ? 'Succès débloqué !' : 'Succès verrouillé à nouveau.'
+                $unlocked ? 'Succès débloqué !' : 'Succès verrouillé à nouveau.',
             );
         } catch (\DomainException $e) {
             $this->addFlash('danger', $e->getMessage());
         }
 
-        return $this->redirectToRoute('app_game_show', [
-            'id' => $game->getId(),
-        ]);
+        return $this->redirectToRoute('app_game_show', ['id' => $gameId]);
     }
 }

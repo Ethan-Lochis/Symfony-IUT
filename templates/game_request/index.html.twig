@@ -133,13 +133,7 @@
                     <div class="request-header">
                         <h2 class="request-title">{{ request.title }}</h2>
 
-                        {% if request.status.value == 'PENDING' %}
-                            <span class="status-badge pending">En attente</span>
-                        {% elseif request.status.value == 'APPROVED' %}
-                            <span class="status-badge approved">Validé</span>
-                        {% elseif request.status.value == 'REJECTED' %}
-                            <span class="status-badge rejected">Non retenu</span>
-                        {% endif %}
+                        <span class="status-badge {{ request.status.value|lower }}">{{ request.status.label() }}</span>
                     </div>
 
                     <div class="request-meta">
@@ -178,7 +172,7 @@
                         </div>
 
                         {# Possibilité de retirer sa proposition tant qu'elle est en attente #}
-                        {% if app.user and request.requestedBy == app.user and request.status.value == 'PENDING' %}
+                        {% if is_granted('GAME_REQUEST_DELETE', request) %}
                             <form method="post" action="{{ path('app_game_request_delete', { id: request.id }) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir retirer cette demande ? Votre quota sera libéré.');">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_request_' ~ request.id) }}">
                                 <button type="submit" class="btn-cancel-request">

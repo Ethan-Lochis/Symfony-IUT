@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Achievement;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Entity\UserAchievement;
@@ -84,5 +85,23 @@ class UserAchievementRepository extends ServiceEntityRepository
             ->getSingleColumnResult();
 
         return array_map('intval', $ids);
+    }
+
+    public function deleteForUserAndGame(User $user, Game $game): void
+    {
+        $achievementIdsSubquery = $this->getEntityManager()->createQueryBuilder()
+            ->select('a.id')
+            ->from(Achievement::class, 'a')
+            ->where('a.game = :game')
+            ->getDQL();
+
+        $this->createQueryBuilder('ua')
+            ->delete()
+            ->where('ua.user = :user')
+            ->andWhere('ua.achievement IN (' . $achievementIdsSubquery . ')')
+            ->setParameter('user', $user)
+            ->setParameter('game', $game)
+            ->getQuery()
+            ->execute();
     }
 }

@@ -6,12 +6,12 @@ use App\Entity\User;
 use App\Form\ChangePasswordType;
 use App\Form\ProfileEditType;
 use App\Repository\UserAchievementRepository;
+use App\Service\UserAccountService;
 use App\Service\UserLibraryStatsService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -19,14 +19,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ProfileController extends AbstractController
 {
-    #[Route('/profile', name: 'app_profile')]
+    #[Route('/profile', name: 'app_profile', methods: ['GET', 'POST'])]
     public function index(
         Request $request,
         EntityManagerInterface $em,
         UserLibraryStatsService $libraryStatsService,
         UserAchievementRepository $userAchievementRepository,
-        UserPasswordHasherInterface $passwordHasher,
-        #[CurrentUser] User $user
+        UserAccountService $userAccountService,
+        #[CurrentUser] User $user,
     ): Response {
         // 1. Formulaire de modification du profil (Pseudo)
         $profileForm = $this->createForm(ProfileEditType::class, $user);
@@ -44,10 +44,9 @@ final class ProfileController extends AbstractController
         $passwordForm->handleRequest($request);
 
         if ($passwordForm->isSubmitted() && $passwordForm->isValid()) {
+            /** @var string $newPassword */
             $newPassword = $passwordForm->get('newPassword')->getData();
-            $hashedPassword = $passwordHasher->hashPassword($user, $newPassword);
-            $user->setPassword($hashedPassword);
-            $em->flush();
+            $userAccountService->changePassword($user, $newPassword);
 
             $this->addFlash('success', 'Votre mot de passe a été modifié avec succès !');
 
@@ -62,13 +61,13 @@ final class ProfileController extends AbstractController
 
         return $this->render('profile/index.html.twig', [
             'user' => $user,
-            'profileForm' => $profileForm->createView(),
-            'passwordForm' => $passwordForm->createView(),
-            'totalGames' => $stats['totalGames'],
-            'totalAchievementsUnlocked' => $stats['totalAchievementsUnlocked'],
-            'totalAchievementsPossible' => $stats['totalAchievementsPossible'],
-            'completed100PercentGames' => $stats['completed100PercentGames'],
-            'globalCompletionPercent' => $stats['globalCompletionPercent'],
+            'profileForm' => $profileForm,
+            'passwordForm' => $passwordForm,
+            'totalGames' => $stats->totalGames,
+            'totalAchievementsUnlocked' => $stats->totalAchievementsUnlocked,
+            'totalAchievementsPossible' => $stats->totalAchievementsPossible,
+            'completed100PercentGames' => $stats->completed100PercentGames,
+            'globalCompletionPercent' => $stats->globalCompletionPercent,
             'recentAchievements' => $recentAchievements,
         ]);
     }

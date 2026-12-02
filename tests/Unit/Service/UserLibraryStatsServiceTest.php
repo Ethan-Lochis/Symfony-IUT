@@ -2,6 +2,9 @@
 
 namespace App\Tests\Unit\Service;
 
+use App\Dto\GameAchievementStats;
+use App\Dto\LibraryOverview;
+use App\Dto\ProfileStats;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Entity\UserGame;
@@ -45,20 +48,21 @@ final class UserLibraryStatsServiceTest extends TestCase
         $service = new UserLibraryStatsService($userGameRepo, $achievementRepo, $userAchievementRepo);
         $overview = $service->getLibraryOverview($user);
 
-        self::assertCount(3, $overview['userGames']);
+        self::assertInstanceOf(LibraryOverview::class, $overview);
+        self::assertCount(3, $overview->userGames);
         self::assertSame([
             'all' => 3,
             'backlog' => 1,
             'in_progress' => 1,
             'completed' => 1,
             'abandoned' => 0,
-        ], $overview['statusCounts']);
+        ], $overview->statusCounts);
 
-        self::assertSame([
-            10 => ['total' => 4, 'unlocked' => 1, 'percent' => 25],
-            20 => ['total' => 3, 'unlocked' => 3, 'percent' => 100],
-            30 => ['total' => 0, 'unlocked' => 0, 'percent' => 0],
-        ], $overview['gameStats']);
+        self::assertEquals([
+            10 => new GameAchievementStats(total: 4, unlocked: 1, percent: 25),
+            20 => new GameAchievementStats(total: 3, unlocked: 3, percent: 100),
+            30 => new GameAchievementStats(total: 0, unlocked: 0, percent: 0),
+        ], $overview->gameStats);
     }
 
     public function testGetProfileStatsComputesKpisAndExcludesZeroAchievementGamesFrom100Percent(): void
@@ -92,13 +96,13 @@ final class UserLibraryStatsServiceTest extends TestCase
         $service = new UserLibraryStatsService($userGameRepo, $achievementRepo, $userAchievementRepo);
         $stats = $service->getProfileStats($user);
 
-        self::assertSame([
-            'totalGames' => 3,
-            'totalAchievementsUnlocked' => 3,
-            'totalAchievementsPossible' => 6,
-            'completed100PercentGames' => 1,
-            'globalCompletionPercent' => 50,
-        ], $stats);
+        self::assertEquals(new ProfileStats(
+            totalGames: 3,
+            totalAchievementsUnlocked: 3,
+            totalAchievementsPossible: 6,
+            completed100PercentGames: 1,
+            globalCompletionPercent: 50,
+        ), $stats);
     }
 
     public function testGetProfileStatsWithEmptyLibraryReturnsZeros(): void
@@ -117,13 +121,13 @@ final class UserLibraryStatsServiceTest extends TestCase
         $service = new UserLibraryStatsService($userGameRepo, $achievementRepo, $userAchievementRepo);
         $stats = $service->getProfileStats($user);
 
-        self::assertSame([
-            'totalGames' => 0,
-            'totalAchievementsUnlocked' => 0,
-            'totalAchievementsPossible' => 0,
-            'completed100PercentGames' => 0,
-            'globalCompletionPercent' => 0,
-        ], $stats);
+        self::assertEquals(new ProfileStats(
+            totalGames: 0,
+            totalAchievementsUnlocked: 0,
+            totalAchievementsPossible: 0,
+            completed100PercentGames: 0,
+            globalCompletionPercent: 0,
+        ), $stats);
     }
 
     private function createGameWithId(int $id): Game

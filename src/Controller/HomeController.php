@@ -8,18 +8,17 @@ use App\Service\UserLibraryStatsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final class HomeController extends AbstractController
 {
-    #[Route('/', name: 'app_home')]
+    #[Route('/', name: 'app_home', methods: ['GET'])]
     public function index(
         UserLibraryStatsService $libraryStatsService,
-        GameRepository $gameRepository
+        GameRepository $gameRepository,
+        #[CurrentUser] ?User $user = null,
     ): Response {
-        /** @var User|null $user */
-        $user = $this->getUser();
-
-        if (!$user) {
+        if ($user === null) {
             return $this->render('home/index.html.twig', [
                 'userGames' => [],
                 'gameStats' => [],
@@ -31,9 +30,9 @@ final class HomeController extends AbstractController
         $overview = $libraryStatsService->getLibraryOverview($user);
 
         return $this->render('home/index.html.twig', [
-            'userGames' => $overview['userGames'],
-            'gameStats' => $overview['gameStats'],
-            'statusCounts' => $overview['statusCounts'],
+            'userGames' => $overview->userGames,
+            'gameStats' => $overview->gameStats,
+            'statusCounts' => $overview->statusCounts,
             'sampleGames' => [],
         ]);
     }
