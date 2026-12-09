@@ -154,11 +154,13 @@ body {
     align-items: center;
     gap: 0.45rem;
     text-decoration: none;
+    font-family: inherit;
     font-weight: 500;
     font-size: 0.85rem;
     padding: 0.4rem 0.85rem;
     border-radius: 6px;
     border: 1px solid transparent;
+    cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 

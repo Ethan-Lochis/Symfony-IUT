@@ -57,19 +57,23 @@ class RegistrationFormType extends AbstractType
                 'constraints' => [
                     new NotBlank(
                         message: 'Veuillez saisir un mot de passe.',
+                        groups: ['registration'],
                     ),
                     new Length(
                         min: 12,
                         max: 4096,
                         minMessage: 'Votre mot de passe doit comporter au moins {{ limit }} caractères.',
+                        groups: ['registration'],
                     ),
                     new PasswordStrength(
                         minScore: PasswordStrength::STRENGTH_MEDIUM,
                         message: 'Votre mot de passe est trop faible. Utilisez une combinaison plus complexe de lettres, chiffres ou symboles.',
+                        groups: ['registration'],
                     ),
                     new NotCompromisedPassword(
                         skipOnError: true,
                         message: 'Ce mot de passe est apparu dans une fuite de données. Veuillez en choisir un autre.',
+                        groups: ['registration'],
                     ),
                 ],
             ])
@@ -79,6 +83,7 @@ class RegistrationFormType extends AbstractType
                 'constraints' => [
                     new IsTrue(
                         message: 'Vous devez accepter les conditions générales d\'utilisation.',
+                        groups: ['registration'],
                     ),
                 ],
             ])
@@ -89,6 +94,7 @@ class RegistrationFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
+            'validation_groups' => ['registration'],
         ]);
     }
 }

@@ -4,9 +4,9 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\RegistrationFormType;
+use App\Repository\UserRepository;
 use App\Service\UserAccountService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +19,7 @@ final class RegistrationController extends AbstractController
     public function register(
         Request $request,
         UserAccountService $userAccountService,
-        Security $security,
+        UserRepository $userRepository,
         #[Autowire(service: 'limiter.registration')]
         RateLimiterFactoryInterface $registrationLimiter,
     ): Response {
@@ -43,13 +43,18 @@ final class RegistrationController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
-            $userAccountService->register($user, $plainPassword);
+            if ($userRepository->findOneBy(['email' => $user->getEmail()]) === null) {
+                /** @var string $plainPassword */
+                $plainPassword = $form->get('plainPassword')->getData();
+                $userAccountService->register($user, $plainPassword);
+            }
 
-            $this->addFlash('success', 'Bienvenue sur Compltd ! Votre compte a bien été créé.');
+            $this->addFlash(
+                'success',
+                'Si cette adresse email n\'est pas déjà associée à un compte, votre inscription a bien été enregistrée. Vous pouvez maintenant vous connecter.'
+            );
 
-            return $security->login($user, 'form_login', 'main') ?? $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_login');
         }
 
         return $this->render('registration/register.html.twig', [

@@ -22,9 +22,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank(message: 'Veuillez saisir une adresse email.')]
-    #[Assert\Email(message: 'Veuillez saisir une adresse email valide.')]
-    #[Assert\Length(max: 180, maxMessage: 'L\'adresse email ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'Veuillez saisir une adresse email.', groups: ['Default', 'registration'])]
+    #[Assert\Email(message: 'Veuillez saisir une adresse email valide.', groups: ['Default', 'registration'])]
+    #[Assert\Length(max: 180, maxMessage: 'L\'adresse email ne peut pas dépasser {{ limit }} caractères.', groups: ['Default', 'registration'])]
     private ?string $email = null;
 
     /**
@@ -40,12 +40,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Veuillez saisir un nom d\'utilisateur.')]
+    #[Assert\NotBlank(message: 'Veuillez saisir un nom d\'utilisateur.', groups: ['Default', 'registration'])]
     #[Assert\Length(
         min: 3,
         max: 50,
         minMessage: 'Le pseudo doit comporter au moins {{ limit }} caractères.',
         maxMessage: 'Le pseudo ne peut pas dépasser {{ limit }} caractères.',
+        groups: ['Default', 'registration'],
     )]
     private ?string $username = null;
 
