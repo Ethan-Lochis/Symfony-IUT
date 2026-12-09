@@ -1,60 +1,81 @@
-# Symfony Docker
+# Plateforme de suivi de jeux & succès
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
+> **Note :** Ce dépôt est un **projet universitaire** réalisé avec **Symfony** (basé sur le template [Symfony Docker](https://github.com/dunglas/symfony-docker)).
 
-Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a [one-page guide](docs/agents.md)
-to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
-against a local or a remote model, with an optional network sandbox.
+## Présentation du projet
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+Application web permettant aux joueurs de centraliser leur bibliothèque de jeux, de suivre leurs succès (trophées/achievements) et de visualiser leur progression en temps réel, avec un système de contribution communautaire et de modération.
 
-## Getting Started
+### Fonctionnalités principales
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+- **Authentification & Profil** : inscription, connexion et gestion des rôles (`Utilisateur` et `Administrateur`).
+- **Bibliothèque personnelle** : consultation du catalogue global des jeux validés, ajout et retrait de jeux dans sa collection.
+- **Suivi des succès & Complétion** : fiche détaillée par jeu, validation des succès avec horodatage (`unlocked_at`) et barre de complétion dynamique.
+- **Contribution communautaire** : soumission de nouveaux jeux et de leurs succès avec suivi du statut (`En attente`, `Validé`, `Refusé`).
+- **Back-office & Modération** : espace d'administration (EasyAdmin) pour valider, modifier ou rejeter les propositions de la communauté.
+- **Recherche** : barre de recherche sur le titre des jeux du catalogue.
 
-## Features
+Pour plus de détails sur les spécifications et la base de données, voir [MVP-NTH.md](MVP-NTH.md) et [SchemaBDD.md](SchemaBDD.md).
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support
-- [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
+## Démarrage rapide (Docker)
 
-**Enjoy!**
+1. Installer [Docker Compose](https://docs.docker.com/compose/install/) (v2.10+).
+2. Construire les images :
+   ```bash
+   docker compose build --pull --no-cache
+   ```
+3. Démarrer les conteneurs :
+   ```bash
+   docker compose up --wait
+   ```
+4. Exécuter les migrations Doctrine (et charger les fixtures si besoin) dans le conteneur `php` :
+   ```bash
+   docker compose exec php bin/console doctrine:migrations:migrate
+   docker compose exec php bin/console doctrine:fixtures:load
+   ```
+5. Ouvrir `https://localhost` dans votre navigateur (et accepter le certificat TLS auto-signé).
+6. Pour arrêter les conteneurs :
+   ```bash
+   docker compose down --remove-orphans
+   ```
 
-## Docs
+## Fixtures & Comptes de test
 
-1. [Options available](docs/options.md)
-2. [Using Symfony Docker with an existing project](docs/existing-project.md)
-3. [Support for extra services](docs/extra-services.md)
-4. [Deploying in production](docs/production.md)
-5. [Debugging with Xdebug](docs/xdebug.md)
-6. [TLS Certificates](docs/tls.md)
-7. [Using MySQL instead of PostgreSQL](docs/mysql.md)
-8. [Using Alpine Linux instead of Debian](docs/alpine.md)
-9. [Using a Makefile](docs/makefile.md)
-10. [Updating the template](docs/updating.md)
-11. [Troubleshooting](docs/troubleshooting.md)
-12. [Using AI coding agents](docs/agents.md)
+Le projet inclut des fixtures Doctrine (`src/DataFixtures/`) permettant de peupler la base de données avec des utilisateurs, un catalogue de jeux et leurs succès, des bibliothèques personnelles ainsi que des demandes d'ajout de jeux (`UserFixtures`, `GameFixtures`, `LibraryFixtures`, `GameRequestFixtures`).
 
-## License
+Pour charger les fixtures :
 
-Symfony Docker is available under the MIT License.
+```bash
+docker compose exec php bin/console doctrine:fixtures:load
+```
 
-## Credits
+### Compte administrateur
 
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+| Rôle | Email | Mot de passe |
+| --- | --- | --- |
+| Administrateur (`ROLE_ADMIN`) | `admin@trophytracker.test` | `Admin123!` |
+
+Des comptes joueurs de test (`ROLE_USER`) sont également créés (ex. `player1@trophytracker.test`, `player2@trophytracker.test`, `player3@trophytracker.test` avec le mot de passe `Password123!`).
+
+## Commandes utiles
+
+Toutes les commandes PHP, Symfony et Composer doivent être exécutées dans le conteneur `php` :
+
+```bash
+docker compose exec php bin/console <commande>
+docker compose exec php composer <commande>
+```
+
+## Documentation Symfony Docker
+
+La documentation technique de l'environnement Docker d'origine reste disponible dans le dossier [docs/](docs/) :
+
+- [Options disponibles](docs/options.md)
+- [Services supplémentaires](docs/extra-services.md)
+- [Débogage avec Xdebug](docs/xdebug.md)
+- [Certificats TLS](docs/tls.md)
+- [Dépannage](docs/troubleshooting.md)
+
+## Licence & Crédits
+
+- Base technique : [Symfony Docker](https://github.com/dunglas/symfony-docker) sous licence MIT, créé par [Kévin Dunglas](https://dunglas.dev), co-maintenu par [Maxime Helias](https://twitter.com/maxhelias) et sponsorisé par [Les-Tilleuls.coop](https://les-tilleuls.coop).
