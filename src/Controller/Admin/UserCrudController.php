@@ -60,9 +60,40 @@ class UserCrudController extends AbstractCrudController
         ];
     }
 
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        if (!$entityInstance instanceof User) {
+            return;
+        }
+
+        $currentUser = $this->getUser();
+        if ($currentUser instanceof User && $currentUser->getId() === $entityInstance->getId()) {
+            $roles = $entityInstance->getRoles();
+            if (!in_array('ROLE_ADMIN', $roles, true)) {
+                $roles[] = 'ROLE_ADMIN';
+                $entityInstance->setRoles(array_values(array_unique($roles)));
+                $this->addFlash('warning', 'Vous ne pouvez pas retirer votre propre rôle administrateur.');
+            }
+
+            if ($entityInstance->getInactivatedAt() !== null) {
+                $entityInstance->setInactivatedAt(null);
+                $this->addFlash('warning', 'Vous ne pouvez pas désactiver votre propre compte.');
+            }
+        }
+
+        parent::updateEntity($entityManager, $entityInstance);
+    }
+
     public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         if (!$entityInstance instanceof User) {
+            return;
+        }
+
+        $currentUser = $this->getUser();
+        if ($currentUser instanceof User && $currentUser->getId() === $entityInstance->getId()) {
+            $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
+
             return;
         }
 

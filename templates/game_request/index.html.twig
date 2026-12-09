@@ -139,9 +139,9 @@
                     <div class="request-meta">
                         <span class="author-badge">
                             <span class="author-avatar">
-                                {{ (request.requestedBy.username ? request.requestedBy.username|first : request.requestedBy.userIdentifier|first)|upper }}
+                                {{ (request.requestedBy.username ?: 'U')|first|upper }}
                             </span>
-                            <span>{{ request.requestedBy.username ?: request.requestedBy.userIdentifier }}</span>
+                            <span>{{ request.requestedBy.username ?: 'Utilisateur' }}</span>
                         </span>
                         <span>•</span>
                         <span>{{ request.createdAt|date('d/m/Y') }}</span>

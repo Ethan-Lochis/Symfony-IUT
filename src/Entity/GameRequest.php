@@ -41,7 +41,11 @@ class GameRequest
         max: 255,
         maxMessage: 'Le lien ne peut pas dépasser {{ limit }} caractères.',
     )]
-    #[Assert\Url(message: 'Veuillez saisir une URL valide (commençant par http:// ou https://).')]
+    #[Assert\Url(
+        protocols: ['http', 'https'],
+        requireTld: true,
+        message: 'Veuillez saisir une URL valide (commençant par http:// ou https://).',
+    )]
     private ?string $externalUrl = null;
 
     #[ORM\Column(length: 50, enumType: GameRequestStatus::class)]

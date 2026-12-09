@@ -28,7 +28,11 @@ class Achievement
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255, maxMessage: 'L\'URL de l\'icône ne peut pas dépasser {{ limit }} caractères.')]
-    #[Assert\Url(message: 'L\'URL de l\'icône doit être une URL valide.')]
+    #[Assert\Url(
+        protocols: ['http', 'https'],
+        requireTld: true,
+        message: 'L\'URL de l\'icône doit être une URL valide.',
+    )]
     private ?string $iconUrl = null;
 
     #[ORM\Column]

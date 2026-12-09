@@ -29,7 +29,11 @@ class Game
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: 'L\'URL de la jaquette est obligatoire.')]
     #[Assert\Length(max: 255, maxMessage: 'L\'URL de la jaquette ne peut pas dépasser {{ limit }} caractères.')]
-    #[Assert\Url(message: 'L\'URL de la jaquette doit être une URL valide.')]
+    #[Assert\Url(
+        protocols: ['http', 'https'],
+        requireTld: true,
+        message: 'L\'URL de la jaquette doit être une URL valide.',
+    )]
     private ?string $coverUrl = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]

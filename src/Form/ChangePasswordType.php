@@ -10,6 +10,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\NotCompromisedPassword;
+use Symfony\Component\Validator\Constraints\PasswordStrength;
 
 class ChangePasswordType extends AbstractType
 {
@@ -55,9 +57,17 @@ class ChangePasswordType extends AbstractType
                         message: 'Veuillez saisir un nouveau mot de passe.'
                     ),
                     new Length(
-                        min: 6,
+                        min: 12,
                         max: 4096,
                         minMessage: 'Votre mot de passe doit comporter au moins {{ limit }} caractères.'
+                    ),
+                    new PasswordStrength(
+                        minScore: PasswordStrength::STRENGTH_MEDIUM,
+                        message: 'Votre mot de passe est trop faible. Utilisez une combinaison plus complexe de lettres, chiffres ou symboles.',
+                    ),
+                    new NotCompromisedPassword(
+                        skipOnError: true,
+                        message: 'Ce mot de passe est apparu dans une fuite de données. Veuillez en choisir un autre.',
                     ),
                 ],
             ]);
