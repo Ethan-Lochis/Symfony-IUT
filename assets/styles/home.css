@@ -439,4 +439,29 @@
     font-size: 0.875rem;
     color: var(--text-muted);
 }
+
+.guest-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 1.25rem;
+}
+
+.guest-card-link {
+    text-decoration: none;
+}
+
+.guest-card-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.guest-card-view-link {
+    margin-top: auto;
 }

@@ -259,6 +259,11 @@
     color: var(--text-main);
 }
 
+.library-status-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
 .status-dot {
     width: 7px;
     height: 7px;
