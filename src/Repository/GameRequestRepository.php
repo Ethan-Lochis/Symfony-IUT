@@ -61,6 +61,7 @@ class GameRequestRepository extends ServiceEntityRepository
             return [];
         }
 
+        /** @var list<int|numeric-string> $ids */
         $ids = $this->getEntityManager()->createQueryBuilder()
             ->select('IDENTITY(v.gameRequest)')
             ->from(GameRequestVote::class, 'v')
@@ -71,7 +72,7 @@ class GameRequestRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
 
-        return array_map('intval', $ids);
+        return array_map(static fn (int|string $id): int => (int) $id, $ids);
     }
 
     /**

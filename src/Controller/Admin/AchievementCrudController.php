@@ -12,6 +12,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * @extends AbstractCrudController<Achievement>
+ */
 #[IsGranted('ROLE_ADMIN')]
 class AchievementCrudController extends AbstractCrudController
 {

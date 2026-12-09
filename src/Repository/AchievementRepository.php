@@ -26,6 +26,7 @@ class AchievementRepository extends ServiceEntityRepository
             return [];
         }
 
+        /** @var list<array{gameId: int|numeric-string, total: int|numeric-string}> $rows */
         $rows = $this->createQueryBuilder('a')
             ->select('IDENTITY(a.game) AS gameId, COUNT(a.id) AS total')
             ->where('a.game IN (:gameIds)')

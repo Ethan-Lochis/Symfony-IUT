@@ -25,6 +25,7 @@ final class UserGameControllerTest extends DatabaseTestCase
             '_token' => 'invalid-token',
         ]);
         self::assertResponseStatusCodeSame(403);
+        /** @var array{success: bool} $data */
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertFalse($data['success']);
     }
@@ -66,6 +67,7 @@ final class UserGameControllerTest extends DatabaseTestCase
         // Add via AJAX
         $this->client->xmlHttpRequest('POST', '/game/' . $game->getId() . '/toggle', ['_token' => $token]);
         self::assertResponseIsSuccessful();
+        /** @var array{success: bool, inLibrary: bool, status: string, statusLabel: string} $addData */
         $addData = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertTrue($addData['success']);
         self::assertTrue($addData['inLibrary']);
@@ -75,6 +77,7 @@ final class UserGameControllerTest extends DatabaseTestCase
         // Remove via AJAX
         $this->client->xmlHttpRequest('POST', '/game/' . $game->getId() . '/toggle', ['_token' => $token]);
         self::assertResponseIsSuccessful();
+        /** @var array{success: bool, inLibrary: bool, status: ?string, statusLabel: ?string} $removeData */
         $removeData = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertTrue($removeData['success']);
         self::assertFalse($removeData['inLibrary']);

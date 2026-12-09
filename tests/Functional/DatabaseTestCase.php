@@ -26,7 +26,9 @@ abstract class DatabaseTestCase extends WebTestCase
         parent::setUp();
 
         $this->client = static::createClient();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
+        /** @var EntityManagerInterface $em */
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $this->em = $em;
 
         $metadata = $this->em->getMetadataFactory()->getAllMetadata();
         $schemaTool = new SchemaTool($this->em);
@@ -34,6 +36,9 @@ abstract class DatabaseTestCase extends WebTestCase
         $schemaTool->createSchema($metadata);
     }
 
+    /**
+     * @param list<string> $roles
+     */
     protected function createUser(
         string $email = 'user@example.com',
         string $username = 'testuser',

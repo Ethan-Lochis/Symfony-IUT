@@ -24,7 +24,8 @@ class UserAchievementRepository extends ServiceEntityRepository
      */
     public function findLatestForUser(User $user, int $limit = 6): array
     {
-        return $this->createQueryBuilder('ua')
+        /** @var UserAchievement[] $results */
+        $results = $this->createQueryBuilder('ua')
             ->join('ua.achievement', 'a')
             ->addSelect('a')
             ->join('a.game', 'g')
@@ -35,6 +36,8 @@ class UserAchievementRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+
+        return $results;
     }
 
     /**
@@ -59,6 +62,7 @@ class UserAchievementRepository extends ServiceEntityRepository
                 ->setParameter('gameIds', $gameIds);
         }
 
+        /** @var list<array{gameId: int|numeric-string, unlocked: int|numeric-string}> $rows */
         $rows = $qb->getQuery()->getArrayResult();
 
         $counts = [];
@@ -74,6 +78,7 @@ class UserAchievementRepository extends ServiceEntityRepository
      */
     public function findUnlockedAchievementIdsForGame(User $user, Game $game): array
     {
+        /** @var list<int|numeric-string> $ids */
         $ids = $this->createQueryBuilder('ua')
             ->select('IDENTITY(ua.achievement)')
             ->innerJoin('ua.achievement', 'a')
@@ -84,7 +89,7 @@ class UserAchievementRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
 
-        return array_map('intval', $ids);
+        return array_map(static fn (int|string $id): int => (int) $id, $ids);
     }
 
     public function deleteForUserAndGame(User $user, Game $game): void

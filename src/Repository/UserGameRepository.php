@@ -22,7 +22,8 @@ class UserGameRepository extends ServiceEntityRepository
      */
     public function findByUserWithGame(User $user): array
     {
-        return $this->createQueryBuilder('ug')
+        /** @var UserGame[] $results */
+        $results = $this->createQueryBuilder('ug')
             ->innerJoin('ug.game', 'g')
             ->addSelect('g')
             ->where('ug.user = :user')
@@ -30,5 +31,7 @@ class UserGameRepository extends ServiceEntityRepository
             ->orderBy('ug.addedAt', 'DESC')
             ->getQuery()
             ->getResult();
+
+        return $results;
     }
 }

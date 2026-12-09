@@ -47,7 +47,8 @@ class GameRepository extends ServiceEntityRepository
      */
     public function findWithDetails(int $id): ?Game
     {
-        return $this->createQueryBuilder('g')
+        /** @var Game|null $game */
+        $game = $this->createQueryBuilder('g')
             ->leftJoin('g.achievements', 'a')
             ->addSelect('a')
             ->leftJoin('g.parentGame', 'pg')
@@ -58,6 +59,8 @@ class GameRepository extends ServiceEntityRepository
             ->setParameter('id', $id)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $game;
     }
 
     /**
@@ -67,10 +70,13 @@ class GameRepository extends ServiceEntityRepository
      */
     public function findLatest(int $limit = 6): array
     {
-        return $this->createQueryBuilder('g')
+        /** @var Game[] $games */
+        $games = $this->createQueryBuilder('g')
             ->orderBy('g.releasedDate', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+
+        return $games;
     }
 }

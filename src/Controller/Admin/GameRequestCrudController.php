@@ -28,6 +28,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * @extends AbstractCrudController<GameRequest>
+ */
 #[IsGranted('ROLE_ADMIN')]
 class GameRequestCrudController extends AbstractCrudController
 {
@@ -116,6 +119,9 @@ class GameRequestCrudController extends AbstractCrudController
         ];
     }
 
+    /**
+     * @param AdminContext<GameRequest> $context
+     */
     #[AdminRoute(options: ['methods' => ['POST']])]
     public function approveRequest(
         AdminContext $context,
@@ -145,6 +151,9 @@ class GameRequestCrudController extends AbstractCrudController
             ->generateUrl());
     }
 
+    /**
+     * @param AdminContext<GameRequest> $context
+     */
     #[AdminRoute(options: ['methods' => ['POST']])]
     public function rejectRequest(
         AdminContext $context,
@@ -165,6 +174,9 @@ class GameRequestCrudController extends AbstractCrudController
             ->generateUrl());
     }
 
+    /**
+     * @param AdminContext<GameRequest> $context
+     */
     private function validateAndTransition(
         AdminContext $context,
         Request $request,

@@ -15,6 +15,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * @extends AbstractCrudController<User>
+ */
 #[IsGranted('ROLE_ADMIN')]
 class UserCrudController extends AbstractCrudController
 {
@@ -62,10 +65,6 @@ class UserCrudController extends AbstractCrudController
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        if (!$entityInstance instanceof User) {
-            return;
-        }
-
         $currentUser = $this->getUser();
         if ($currentUser instanceof User && $currentUser->getId() === $entityInstance->getId()) {
             $roles = $entityInstance->getRoles();
@@ -86,10 +85,6 @@ class UserCrudController extends AbstractCrudController
 
     public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-        if (!$entityInstance instanceof User) {
-            return;
-        }
-
         $currentUser = $this->getUser();
         if ($currentUser instanceof User && $currentUser->getId() === $entityInstance->getId()) {
             $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');

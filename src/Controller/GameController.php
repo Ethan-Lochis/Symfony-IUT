@@ -39,7 +39,10 @@ final class GameController extends AbstractController
                 'game' => $games,
             ]);
             foreach ($userGames as $ug) {
-                $userGamesByGameId[$ug->getGame()->getId()] = $ug;
+                $gameId = $ug->getGame()?->getId();
+                if ($gameId !== null) {
+                    $userGamesByGameId[$gameId] = $ug;
+                }
             }
         }
 

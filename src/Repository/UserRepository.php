@@ -37,11 +37,14 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
     public function loadUserByIdentifier(string $identifier): ?UserInterface
     {
-        return $this->createQueryBuilder('u')
+        /** @var UserInterface|null $user */
+        $user = $this->createQueryBuilder('u')
             ->andWhere('u.email = :identifier')
             ->andWhere('u.deletedAt IS NULL')
             ->setParameter('identifier', $identifier)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $user;
     }
 }

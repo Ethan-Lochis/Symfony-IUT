@@ -43,7 +43,9 @@ final class GameRequestControllerTest extends DatabaseTestCase
         $this->createGameRequest($user, 'Request 3');
 
         // Grab a fresh CSRF token from form (even if modal button is hidden, extract from a new session or use token)
-        $csrfToken = $form->get('game_request[_token]')->getValue();
+        $tokenField = $form->get('game_request[_token]');
+        self::assertInstanceOf(\Symfony\Component\DomCrawler\Field\FormField::class, $tokenField);
+        $csrfToken = $tokenField->getValue();
 
         $this->client->request('POST', '/game-requests', [
             'game_request' => [
@@ -75,6 +77,7 @@ final class GameRequestControllerTest extends DatabaseTestCase
         // AJAX valid vote -> add upvote (count = 2)
         $this->client->xmlHttpRequest('POST', '/game-requests/' . $gr->getId() . '/vote', ['_token' => $token]);
         self::assertResponseIsSuccessful();
+        /** @var array{success: bool, isUpvoted: bool, upvotesCount: int} $data */
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertTrue($data['success']);
         self::assertTrue($data['isUpvoted']);
@@ -102,8 +105,12 @@ final class GameRequestControllerTest extends DatabaseTestCase
         $this->client->request('GET', '/game-requests');
         $request = $this->client->getRequest();
         $container = $this->client->getContainer();
-        $container->get('request_stack')->push($request);
-        $otherToken = $container->get('security.csrf.token_manager')->getToken('delete_request_' . $grId)->getValue();
+        /** @var \Symfony\Component\HttpFoundation\RequestStack $requestStack */
+        $requestStack = $container->get('request_stack');
+        $requestStack->push($request);
+        /** @var \Symfony\Component\Security\Csrf\CsrfTokenManagerInterface $csrfManager */
+        $csrfManager = $container->get('security.csrf.token_manager');
+        $otherToken = $csrfManager->getToken('delete_request_' . $grId)->getValue();
         $request->getSession()->save();
 
         $this->client->request('POST', '/game-requests/' . $grId . '/delete', ['_token' => $otherToken]);
