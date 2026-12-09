@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Game;
 use App\Entity\User;
 use App\Enum\UserGameStatus;
+use App\Form\UserGameStatusType;
 use App\Service\Http\ActionResponder;
 use App\Service\UserLibraryService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -68,19 +69,23 @@ final class UserGameController extends AbstractController
         UserLibraryService $userLibraryService,
         #[CurrentUser] User $user,
     ): Response {
-        $submittedToken = $request->getPayload()->getString('_token');
+        $form = $this->createForm(UserGameStatusType::class, null, [
+            'csrf_token_id' => 'user_game_status_' . $game->getId(),
+        ]);
+        $form->handleRequest($request);
 
-        if (!$this->isCsrfTokenValid('user_game_status_' . $game->getId(), $submittedToken)) {
-            return $this->actionResponder->invalidCsrf(
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->actionResponder->error(
                 $request,
+                'Statut invalide ou jeton de sécurité expiré.',
                 'app_game_show',
                 ['id' => $game->getId()],
                 useReferer: true,
             );
         }
 
-        $status = UserGameStatus::tryFrom($request->getPayload()->getString('status'));
-        if ($status === null) {
+        $status = $form->get('status')->getData();
+        if (!$status instanceof UserGameStatus) {
             return $this->actionResponder->error(
                 $request,
                 'Statut invalide.',

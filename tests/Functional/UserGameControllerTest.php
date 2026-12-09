@@ -121,27 +121,33 @@ final class UserGameControllerTest extends DatabaseTestCase
         $this->client->loginUser($user);
 
         $crawler = $this->client->request('GET', '/game/' . $game->getId());
-        $token = (string) $crawler->filter('form[action="/game/' . $game->getId() . '/status"] input[name="_token"]')->attr('value');
+        $token = (string) $crawler->filter('form[action="/game/' . $game->getId() . '/status"] input[name="user_game_status[_token]"]')->attr('value');
         self::assertNotSame('', $token);
 
         // Invalid CSRF
         $this->client->request('POST', '/game/' . $game->getId() . '/status', [
-            '_token' => 'invalid-token',
-            'status' => UserGameStatus::COMPLETED->value,
+            'user_game_status' => [
+                '_token' => 'invalid-token',
+                'status' => UserGameStatus::COMPLETED->value,
+            ],
         ], [], ['HTTP_REFERER' => '/game/' . $game->getId()]);
         self::assertResponseRedirects('/game/' . $game->getId());
 
         // Invalid status value
         $this->client->request('POST', '/game/' . $game->getId() . '/status', [
-            '_token' => $token,
-            'status' => 'not_a_valid_status',
+            'user_game_status' => [
+                '_token' => $token,
+                'status' => 'not_a_valid_status',
+            ],
         ], [], ['HTTP_REFERER' => '/game/' . $game->getId()]);
         self::assertResponseRedirects('/game/' . $game->getId());
 
         // Valid status update
         $this->client->request('POST', '/game/' . $game->getId() . '/status', [
-            '_token' => $token,
-            'status' => UserGameStatus::COMPLETED->value,
+            'user_game_status' => [
+                '_token' => $token,
+                'status' => UserGameStatus::COMPLETED->value,
+            ],
         ], [], ['HTTP_REFERER' => '/game/' . $game->getId()]);
         self::assertResponseRedirects('/game/' . $game->getId());
 

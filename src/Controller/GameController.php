@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Form\UserGameStatusType;
 use App\Repository\GameRepository;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
@@ -83,12 +84,22 @@ final class GameController extends AbstractController
 
         $unlockedAchievementIds = [];
         $userGame = null;
+        $statusForm = null;
 
         if ($user !== null) {
             $userGame = $userGameRepository->findOneBy([
                 'user' => $user,
                 'game' => $game,
             ]);
+
+            if ($userGame !== null) {
+                $statusForm = $this->createForm(UserGameStatusType::class, [
+                    'status' => $userGame->getStatus(),
+                ], [
+                    'action' => $this->generateUrl('app_user_game_status', ['id' => $game->getId()]),
+                    'csrf_token_id' => 'user_game_status_' . $game->getId(),
+                ])->createView();
+            }
 
             $unlockedAchievementIds = $userAchievementRepository->findUnlockedAchievementIdsForGame($user, $game);
         }
@@ -97,6 +108,7 @@ final class GameController extends AbstractController
             'game' => $game,
             'unlockedAchievementIds' => $unlockedAchievementIds,
             'userGame' => $userGame,
+            'statusForm' => $statusForm,
         ]);
     }
 }

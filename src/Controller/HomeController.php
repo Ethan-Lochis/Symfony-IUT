@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Enum\UserGameStatus;
+use App\Form\UserGameStatusType;
 use App\Repository\GameRepository;
 use App\Service\UserLibraryStatsService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final class HomeController extends AbstractController
 {
-    private const ITEMS_PER_PAGE = 12;
+    private const int ITEMS_PER_PAGE = 12;
 
     #[Route('/', name: 'app_home', methods: ['GET'])]
     public function index(
@@ -28,6 +29,7 @@ final class HomeController extends AbstractController
                 'userGames' => [],
                 'gameStats' => [],
                 'statusCounts' => [],
+                'statusForms' => [],
                 'sampleGames' => $gameRepository->findLatest(6),
                 'currentStatus' => null,
                 'page' => 1,
@@ -45,10 +47,24 @@ final class HomeController extends AbstractController
             : ($overview->statusCounts['all'] ?? 0);
         $totalPages = max(1, (int) ceil($totalItems / self::ITEMS_PER_PAGE));
 
+        $statusForms = [];
+        foreach ($overview->userGames as $userGame) {
+            $gameId = $userGame->getGame()?->getId();
+            if ($gameId !== null) {
+                $statusForms[$gameId] = $this->createForm(UserGameStatusType::class, [
+                    'status' => $userGame->getStatus(),
+                ], [
+                    'action' => $this->generateUrl('app_user_game_status', ['id' => $gameId]),
+                    'csrf_token_id' => 'user_game_status_' . $gameId,
+                ])->createView();
+            }
+        }
+
         return $this->render('home/index.html.twig', [
             'userGames' => $overview->userGames,
             'gameStats' => $overview->gameStats,
             'statusCounts' => $overview->statusCounts,
+            'statusForms' => $statusForms,
             'sampleGames' => [],
             'currentStatus' => $status?->value,
             'page' => $page,

@@ -94,19 +94,18 @@
                             <div class="library-card-content">
                                 <div class="library-status-block">
                                     <span class="library-label">Statut :</span>
-                                    <form method="post" action="{{ path('app_user_game_status', {id: game.id}) }}" class="status-form">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('user_game_status_' ~ game.id) }}">
+                                    {{ form_start(statusForm, {attr: {class: 'status-form'}}) }}
                                         <div class="status-select-wrapper">
                                             <span class="status-indicator-dot status-{{ userGame.status.value }}"></span>
-                                            <select name="status" class="status-select" onchange="this.form.submit()" aria-label="Statut du jeu">
-                                                {% for statusOption in enum('App\\Enum\\UserGameStatus').cases() %}
-                                                    <option value="{{ statusOption.value }}"{% if userGame.status == statusOption %} selected{% endif %}>
-                                                        {{ statusOption.label() }}
-                                                    </option>
-                                                {% endfor %}
-                                            </select>
+                                            {{ form_widget(statusForm.status, {
+                                                attr: {
+                                                    class: 'status-select',
+                                                    onchange: 'this.form.submit()',
+                                                    'aria-label': 'Statut du jeu',
+                                                },
+                                            }) }}
                                         </div>
-                                    </form>
+                                    {{ form_end(statusForm) }}
                                 </div>
 
                                 <form method="post" action="{{ path('app_user_game_toggle', {id: game.id}) }}" data-confirm="Retirer ce jeu de votre bibliothèque ? Attention : tous vos succès débloqués pour ce jeu seront définitivement supprimés.">
