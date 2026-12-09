@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
         <title>{% block title %}Welcome!{% endblock %}</title>
@@ -31,5 +31,18 @@
             {% include '_flashes.html.twig' %}
             {% block body %}{% endblock %}
         </main>
+
+        <dialog id="app-confirm-dialog" class="app-confirm-dialog" aria-labelledby="app-confirm-title" aria-describedby="app-confirm-message">
+            <div class="app-confirm-content">
+                <h2 id="app-confirm-title" class="app-confirm-title">Confirmation</h2>
+                <p id="app-confirm-message" class="app-confirm-message"></p>
+                <div class="app-confirm-actions">
+                    <button type="button" class="app-confirm-btn app-confirm-cancel" id="app-confirm-cancel">Annuler</button>
+                    <button type="button" class="app-confirm-btn app-confirm-submit" id="app-confirm-submit">Confirmer</button>
+                </div>
+            </div>
+        </dialog>
+
+        <div id="app-toast-container" class="app-toast-container" aria-live="polite" aria-atomic="true"></div>
     </body>
 </html>

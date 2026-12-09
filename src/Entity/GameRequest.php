@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: GameRequestRepository::class)]
+#[ORM\Index(name: 'idx_game_request_status_upvotes_created', columns: ['status', 'upvotes_count', 'created_at'])]
 #[ORM\HasLifecycleCallbacks]
 class GameRequest
 {

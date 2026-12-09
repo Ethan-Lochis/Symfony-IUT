@@ -109,7 +109,7 @@
                                     </form>
                                 </div>
 
-                                <form method="post" action="{{ path('app_user_game_toggle', {id: game.id}) }}" onsubmit="return confirm('Retirer ce jeu de votre bibliothèque ? Attention : tous vos succès débloqués pour ce jeu seront définitivement supprimés.');">
+                                <form method="post" action="{{ path('app_user_game_toggle', {id: game.id}) }}" data-confirm="Retirer ce jeu de votre bibliothèque ? Attention : tous vos succès débloqués pour ce jeu seront définitivement supprimés.">
                                     <input type="hidden" name="_token" value="{{ csrf_token('user_game_toggle_' ~ game.id) }}">
                                     <button type="submit" class="btn-library-toggle btn-library-remove" title="Retirer de ma bibliothèque">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

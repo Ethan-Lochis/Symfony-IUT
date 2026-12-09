@@ -26,6 +26,11 @@ final readonly class UserAccountService
         $this->em->flush();
     }
 
+    public function updateProfile(User $user): void
+    {
+        $this->em->flush();
+    }
+
     public function changePassword(User $user, string $newPlainPassword): void
     {
         $user->setPassword($this->passwordHasher->hashPassword($user, $newPlainPassword));

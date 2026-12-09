@@ -25,6 +25,55 @@ final readonly class UserLibraryStatsService
     }
 
     /**
+     * Returns paginated user library games, per-game achievement stats, and status counts.
+     */
+    public function getPaginatedLibraryOverview(
+        User $user,
+        ?UserGameStatus $status = null,
+        int $page = 1,
+        int $limit = 12,
+    ): LibraryOverview {
+        $paginator = $this->userGameRepository->findPaginatedByUserWithGame($user, $status, $page, $limit);
+        /** @var UserGame[] $userGames */
+        $userGames = iterator_to_array($paginator);
+        $statusCounts = $this->userGameRepository->countGroupedByStatusForUser($user);
+
+        $gameIds = [];
+        foreach ($userGames as $ug) {
+            $gameId = $ug->getGame()?->getId();
+            if ($gameId !== null) {
+                $gameIds[] = $gameId;
+            }
+        }
+
+        $totalByGame = $this->achievementRepository->countGroupedByGameIds($gameIds);
+        $unlockedByGame = $this->userAchievementRepository->countUnlockedGroupedByGameForUser($user, $gameIds);
+
+        $gameStats = [];
+        foreach ($userGames as $ug) {
+            $gameId = $ug->getGame()?->getId();
+            if ($gameId === null) {
+                continue;
+            }
+
+            $total = $totalByGame[$gameId] ?? 0;
+            $unlocked = $unlockedByGame[$gameId] ?? 0;
+
+            $gameStats[$gameId] = new GameAchievementStats(
+                total: $total,
+                unlocked: $unlocked,
+                percent: $total > 0 ? (int) round(($unlocked / $total) * 100) : 0,
+            );
+        }
+
+        return new LibraryOverview(
+            userGames: $userGames,
+            gameStats: $gameStats,
+            statusCounts: $statusCounts,
+        );
+    }
+
+    /**
      * Returns the user's library games, per-game achievement stats, and status counts.
      */
     public function getLibraryOverview(User $user): LibraryOverview

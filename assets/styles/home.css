@@ -88,6 +88,7 @@
     background: transparent;
     border: 1px solid transparent;
     color: var(--text-muted);
+    text-decoration: none;
     font-family: inherit;
     font-size: 0.85rem;
     font-weight: 600;
@@ -424,4 +425,18 @@
 .btn-guest-secondary:hover {
     background: #20242a;
     border-color: var(--card-hover-border);
+}
+
+.library-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.library-pagination-info {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
 }

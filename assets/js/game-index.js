@@ -78,7 +78,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn) {
                 submitBtn.disabled = false;
             }
-            alert(error.message || 'Impossible de mettre à jour votre bibliothèque.');
+            const errorMessage = error.message || 'Impossible de mettre à jour votre bibliothèque.';
+            if (typeof window.showAppToast === 'function') {
+                window.showAppToast(errorMessage, 'error');
+            }
         }
     });
 

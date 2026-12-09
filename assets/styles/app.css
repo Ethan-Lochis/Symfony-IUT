@@ -199,3 +199,84 @@ body {
 main.app-main {
     flex: 1;
 }
+
+.app-confirm-dialog {
+    margin: auto;
+    max-width: 440px;
+    width: calc(100% - 2rem);
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    background: var(--surface-color);
+    color: var(--text-main);
+    padding: 0;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+.app-confirm-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.app-confirm-content {
+    padding: 1.5rem;
+}
+
+.app-confirm-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
+}
+
+.app-confirm-message {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+}
+
+.app-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+}
+
+.app-confirm-btn {
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--surface-border);
+    cursor: pointer;
+}
+
+.app-confirm-cancel {
+    background: var(--surface-elevated);
+    color: var(--text-main);
+}
+
+.app-confirm-submit {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+}
+
+.app-toast-container {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.app-toast {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--danger-border);
+    background: var(--surface-color);
+    color: var(--danger-text);
+    font-size: 0.875rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+}

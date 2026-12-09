@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Form\RegistrationFormType;
 use App\Repository\UserRepository;
 use App\Service\UserAccountService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -43,10 +44,17 @@ final class RegistrationController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($userRepository->findOneBy(['email' => $user->getEmail()]) === null) {
+            $emailExists = $userRepository->findOneBy(['email' => $user->getEmail()]) !== null;
+            $usernameExists = $userRepository->findOneBy(['username' => $user->getUsername()]) !== null;
+
+            if (!$emailExists && !$usernameExists) {
                 /** @var string $plainPassword */
                 $plainPassword = $form->get('plainPassword')->getData();
-                $userAccountService->register($user, $plainPassword);
+                try {
+                    $userAccountService->register($user, $plainPassword);
+                } catch (UniqueConstraintViolationException) {
+                    // Concurrent registration with same email/username: fail silently to avoid enumeration and 500 errors.
+                }
             }
 
             $this->addFlash(

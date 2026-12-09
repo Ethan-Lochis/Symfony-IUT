@@ -11,6 +11,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: GameRepository::class)]
+#[ORM\Index(name: 'idx_game_title', columns: ['title'])]
+#[ORM\Index(name: 'idx_game_released_date', columns: ['released_date'])]
 class Game
 {
     #[ORM\Id]

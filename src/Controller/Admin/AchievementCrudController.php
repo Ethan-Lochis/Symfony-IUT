@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -29,7 +30,7 @@ class AchievementCrudController extends AbstractCrudController
             IdField::new('id')->hideOnForm(),
             TextField::new('title', 'Titre'),
             TextareaField::new('description', 'Description'),
-            TextField::new('iconUrl', 'URL de l\'icône'),
+            UrlField::new('iconUrl', 'URL de l\'icône'),
             BooleanField::new('isSecret', 'Succès secret ?'),
             
             // Relie le succès à son jeu :

@@ -11,6 +11,7 @@ use App\Entity\UserGame;
 use App\Enum\UserGameStatus;
 use App\Repository\UserAchievementRepository;
 use App\Repository\UserGameRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class UserLibraryService
@@ -38,7 +39,14 @@ final readonly class UserLibraryService
                 ->setGame($game);
 
             $this->em->persist($userGame);
-            $this->em->flush();
+            try {
+                $this->em->flush();
+            } catch (UniqueConstraintViolationException) {
+                return new ToggleGameResult(
+                    inLibrary: true,
+                    status: UserGameStatus::BACKLOG,
+                );
+            }
 
             return new ToggleGameResult(
                 inLibrary: true,
@@ -112,7 +120,11 @@ final readonly class UserLibraryService
                 ->setUnlockedAt(new \DateTimeImmutable());
 
             $this->em->persist($userAchievement);
-            $this->em->flush();
+            try {
+                $this->em->flush();
+            } catch (UniqueConstraintViolationException) {
+                return true;
+            }
 
             return true;
         }

@@ -8,7 +8,6 @@ use App\Form\ProfileEditType;
 use App\Repository\UserAchievementRepository;
 use App\Service\UserAccountService;
 use App\Service\UserLibraryStatsService;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +21,6 @@ final class ProfileController extends AbstractController
     #[Route('/profile', name: 'app_profile', methods: ['GET', 'POST'])]
     public function index(
         Request $request,
-        EntityManagerInterface $em,
         UserLibraryStatsService $libraryStatsService,
         UserAchievementRepository $userAchievementRepository,
         UserAccountService $userAccountService,
@@ -34,7 +32,7 @@ final class ProfileController extends AbstractController
         $profileForm->handleRequest($request);
 
         if ($profileForm->isSubmitted() && $profileForm->isValid()) {
-            $em->flush();
+            $userAccountService->updateProfile($user);
             $this->addFlash('success', 'Votre profil a été mis à jour avec succès !');
 
             return $this->redirectToRoute('app_profile');

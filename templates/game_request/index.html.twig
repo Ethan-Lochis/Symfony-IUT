@@ -173,7 +173,7 @@
 
                         {# Possibilité de retirer sa proposition tant qu'elle est en attente #}
                         {% if is_granted('GAME_REQUEST_DELETE', request) %}
-                            <form method="post" action="{{ path('app_game_request_delete', { id: request.id }) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir retirer cette demande ? Votre quota sera libéré.');">
+                            <form method="post" action="{{ path('app_game_request_delete', { id: request.id }) }}" data-confirm="Êtes-vous sûr de vouloir retirer cette demande ? Votre quota sera libéré.">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_request_' ~ request.id) }}">
                                 <button type="submit" class="btn-cancel-request">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>

@@ -27,31 +27,32 @@
                 </a>
             </header>
 
-            {% if userGames is not empty %}
+            {% if statusCounts.all|default(0) > 0 %}
                 {# Onglets de filtres #}
-                <div class="filter-tabs" role="tablist">
-                    <button type="button" class="tab-btn active" data-filter="all">
+                <div class="filter-tabs" role="tablist" aria-label="Filtrer par statut">
+                    <a href="{{ path('app_home') }}" class="tab-btn {% if currentStatus is null %}active{% endif %}" role="tab" aria-selected="{{ currentStatus is null ? 'true' : 'false' }}">
                         <span>Tous</span>
                         <span class="tab-count">{{ statusCounts.all }}</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-filter="in_progress">
+                    </a>
+                    <a href="{{ path('app_home', {status: 'in_progress'}) }}" class="tab-btn {% if currentStatus == 'in_progress' %}active{% endif %}" role="tab" aria-selected="{{ currentStatus == 'in_progress' ? 'true' : 'false' }}">
                         <span>En cours</span>
                         <span class="tab-count">{{ statusCounts.in_progress }}</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-filter="backlog">
+                    </a>
+                    <a href="{{ path('app_home', {status: 'backlog'}) }}" class="tab-btn {% if currentStatus == 'backlog' %}active{% endif %}" role="tab" aria-selected="{{ currentStatus == 'backlog' ? 'true' : 'false' }}">
                         <span>À faire</span>
                         <span class="tab-count">{{ statusCounts.backlog }}</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-filter="completed">
+                    </a>
+                    <a href="{{ path('app_home', {status: 'completed'}) }}" class="tab-btn {% if currentStatus == 'completed' %}active{% endif %}" role="tab" aria-selected="{{ currentStatus == 'completed' ? 'true' : 'false' }}">
                         <span>Terminés</span>
                         <span class="tab-count">{{ statusCounts.completed }}</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-filter="abandoned">
+                    </a>
+                    <a href="{{ path('app_home', {status: 'abandoned'}) }}" class="tab-btn {% if currentStatus == 'abandoned' %}active{% endif %}" role="tab" aria-selected="{{ currentStatus == 'abandoned' ? 'true' : 'false' }}">
                         <span>Abandonnés</span>
                         <span class="tab-count">{{ statusCounts.abandoned }}</span>
-                    </button>
+                    </a>
                 </div>
 
+                {% if userGames is not empty %}
                 <div class="games-grid" id="library-grid">
                     {% for userGame in userGames %}
                         {% set game = userGame.game %}
@@ -112,6 +113,27 @@
                         </div>
                     {% endfor %}
                 </div>
+
+                {% if totalPages > 1 %}
+                    <nav class="library-pagination" aria-label="Pagination de la bibliothèque">
+                        {% if page > 1 %}
+                            <a href="{{ path('app_home', {status: currentStatus, page: page - 1}) }}" class="tab-btn">&larr; Précédent</a>
+                        {% endif %}
+                        <span class="library-pagination-info">Page {{ page }} / {{ totalPages }}</span>
+                        {% if page < totalPages %}
+                            <a href="{{ path('app_home', {status: currentStatus, page: page + 1}) }}" class="tab-btn">Suivant &rarr;</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+                {% else %}
+                    <div class="empty-library">
+                        <h3>Aucun jeu dans cette catégorie</h3>
+                        <p>Vous n'avez aucun jeu correspondant à ce statut pour le moment.</p>
+                        <a href="{{ path('app_home') }}" class="btn-add-game" style="display: inline-flex;">
+                            Voir toute ma bibliothèque
+                        </a>
+                    </div>
+                {% endif %}
             {% else %}
                 <div class="empty-library">
                     <h3>Votre bibliothèque est encore vide</h3>
