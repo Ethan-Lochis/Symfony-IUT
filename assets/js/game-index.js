@@ -104,11 +104,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         isLoading = true;
-        currentPage++;
+        const nextPage = currentPage + 1;
 
         try {
             const url = new URL(fetchUrl, window.location.origin);
-            url.searchParams.set('page', String(currentPage));
+            url.searchParams.set('page', String(nextPage));
             url.searchParams.set('ajax', '1');
             if (searchQuery) {
                 url.searchParams.set('q', searchQuery);
@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const html = await response.text();
+            currentPage = nextPage;
             if (html.trim().length > 0) {
                 gamesContainer.insertAdjacentHTML('beforeend', html);
             }

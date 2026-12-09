@@ -23,14 +23,16 @@ L'objectif du MVP est de fournir le cœur de l'expérience : centraliser ses jeu
 * **Barre de complétion dynamique** calculée en temps réel
 
 ### 4. Contribution & Soumissions
-* Formulaire utilisateur pour proposer un nouveau jeu et renseigner ses succès associés.
-* Statut des propositions : `En attente`, `Validé`, `Refusé`.
+* Formulaire utilisateur pour proposer un nouveau jeu (titre, justification, lien de référence).
+* Système de vote communautaire (upvotes) et quota de demandes en attente par utilisateur.
+* Statut des propositions : `En attente`, `Validée`, `Rejetée`.
 * Page de suivi des suggestions soumises par la communauté.
 
 ### 5. Back-office & Modération (Admin)
 * Dashboard réservé au rôle `Administrateur`.
-* File d'attente des demandes d'ajout de jeux et de succès.
-* Actions de modération : validation (publication au catalogue global), modification ou rejet d'une proposition.
+* File d'attente des demandes d'ajout de jeux triée par popularité.
+* Actions de modération : validation (pré-remplissage de la fiche jeu pour publication au catalogue), modification ou rejet avec motif.
+* Gestion des jeux, DLCs, succès et utilisateurs.
 
 ### 6. Navigation essentielle
 * Barre de recherche textuelle instantanée sur le titre des jeux du catalogue.

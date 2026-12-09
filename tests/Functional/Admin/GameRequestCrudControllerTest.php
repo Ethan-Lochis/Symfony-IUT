@@ -32,7 +32,8 @@ final class GameRequestCrudControllerTest extends DatabaseTestCase
         $this->em->clear();
         $updatedRequest = $this->em->find(GameRequest::class, $gameRequest->getId());
         self::assertNotNull($updatedRequest);
-        self::assertSame(GameRequestStatus::APPROVED, $updatedRequest->getStatus());
+        // La demande reste en attente tant que le jeu n'est pas enregistré
+        self::assertSame(GameRequestStatus::PENDING, $updatedRequest->getStatus());
 
         $newGameCrawler = $this->client->followRedirect();
         self::assertResponseIsSuccessful();
@@ -41,6 +42,18 @@ final class GameRequestCrudControllerTest extends DatabaseTestCase
             'Suite très attendue de Hollow Knight.',
             trim($newGameCrawler->filter('textarea[name="Game[description]"]')->text())
         );
+
+        $gameForm = $newGameCrawler->filter('form[name="Game"]')->form([
+            'Game[coverUrl]' => 'https://example.com/silksong.jpg',
+            'Game[releasedDate]' => '2026-09-04',
+        ]);
+        $this->client->submit($gameForm);
+        self::assertResponseRedirects();
+
+        $this->em->clear();
+        $approvedRequest = $this->em->find(GameRequest::class, $gameRequest->getId());
+        self::assertNotNull($approvedRequest);
+        self::assertSame(GameRequestStatus::APPROVED, $approvedRequest->getStatus());
     }
 
     public function testRejectRequestRedirectsBackToIndex(): void

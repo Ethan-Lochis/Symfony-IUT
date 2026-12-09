@@ -13,7 +13,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_USERNAME', fields: ['username'])]
 #[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cette adresse email.')]
+#[UniqueEntity(fields: ['username'], message: 'Ce nom d\'utilisateur est déjà utilisé.', groups: ['Default', 'registration'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -232,13 +234,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function softDelete(?\DateTimeImmutable $deletedAt = null): static
     {
         $this->deletedAt = $deletedAt ?? new \DateTimeImmutable();
+        $suffix = bin2hex(random_bytes(8));
+        $idPart = $this->id !== null ? (string) $this->id : 'new';
 
         if ($this->email !== null && !str_ends_with($this->email, '@deleted.local')) {
-            $this->email = sprintf(
-                'deleted_%s_%s@deleted.local',
-                $this->id !== null ? (string) $this->id : 'new',
-                bin2hex(random_bytes(8))
-            );
+            $this->email = sprintf('deleted_%s_%s@deleted.local', $idPart, $suffix);
+        }
+
+        if ($this->username !== null && !str_starts_with($this->username, 'deleted_')) {
+            $this->username = sprintf('deleted_%s_%s', $idPart, substr($suffix, 0, 8));
         }
 
         return $this;

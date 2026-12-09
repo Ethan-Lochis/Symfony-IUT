@@ -1,36 +1,37 @@
+```mermaid
 erDiagram
-    USERS ||--o{ GAMES : "propose"
     USERS ||--o{ USER_GAMES : "possède"
-    USERS ||--o{ USER_DLCS : "active"
     USERS ||--o{ USER_ACHIEVEMENTS : "débloque"
+    USERS ||--o{ GAME_REQUESTS : "soumet"
+    USERS ||--o{ GAME_REQUEST_VOTES : "vote"
 
     GAMES ||--o{ GAMES : "est le parent de (DLC)"
     GAMES ||--o{ ACHIEVEMENTS : "contient"
     GAMES ||--o{ USER_GAMES : "est suivi dans"
-    GAMES ||--o{ USER_DLCS : "est activé dans"
 
     ACHIEVEMENTS ||--o{ USER_ACHIEVEMENTS : "est validé par"
+    GAME_REQUESTS ||--o{ GAME_REQUEST_VOTES : "reçoit"
 
     USERS {
         int id PK
-        string username
-        string email
-        string password_hash
-        string role "user | admin"
-        string avatar_url
+        string email UK
+        string username UK
+        json roles
+        string password
         datetime created_at
+        datetime cgu_agreed_at
+        datetime inactivated_at "nullable"
+        datetime deleted_at "nullable"
     }
 
     GAMES {
         int id PK
         int parent_game_id FK "nullable (DLC)"
-        int submitted_by_user_id FK "nullable"
         string title
         text description
         string cover_url
-        date release_date
+        date released_date
         boolean is_dlc
-        string submission_status "pending | approved | rejected"
         datetime created_at
     }
 
@@ -39,7 +40,7 @@ erDiagram
         int game_id FK
         string title
         text description
-        string icon_url
+        string icon_url "nullable"
         boolean is_secret
         datetime created_at
     }
@@ -50,18 +51,33 @@ erDiagram
         int game_id FK
         string status "backlog | in_progress | completed | abandoned"
         datetime added_at
-        datetime updated_at
-    }
-
-    USER_DLCS {
-        int user_id PK,FK
-        int dlc_id PK,FK
-        boolean is_owned
-        datetime added_at
+        datetime updated_at "nullable"
     }
 
     USER_ACHIEVEMENTS {
-        int user_id PK,FK
-        int achievement_id PK,FK
+        int id PK
+        int user_id FK
+        int achievement_id FK
         datetime unlocked_at
     }
+
+    GAME_REQUESTS {
+        int id PK
+        int requested_by_id FK
+        string title
+        text description "nullable"
+        string external_url "nullable"
+        string status "pending | approved | rejected"
+        text admin_feedback "nullable"
+        int upvotes_count
+        datetime created_at
+        datetime updated_at "nullable"
+    }
+
+    GAME_REQUEST_VOTES {
+        int id PK
+        int game_request_id FK
+        int user_id FK
+        datetime created_at
+    }
+```

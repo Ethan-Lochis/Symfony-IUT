@@ -29,6 +29,7 @@ final class ProfileController extends AbstractController
         #[CurrentUser] User $user,
     ): Response {
         // 1. Formulaire de modification du profil (Pseudo)
+        $originalUsername = $user->getUsername();
         $profileForm = $this->createForm(ProfileEditType::class, $user);
         $profileForm->handleRequest($request);
 
@@ -37,6 +38,11 @@ final class ProfileController extends AbstractController
             $this->addFlash('success', 'Votre profil a été mis à jour avec succès !');
 
             return $this->redirectToRoute('app_profile');
+        }
+
+        if ($profileForm->isSubmitted()) {
+            // Restaure le pseudo en mémoire si la validation échoue pour ne pas polluer la navbar
+            $user->setUsername($originalUsername);
         }
 
         // 2. Formulaire de changement de mot de passe

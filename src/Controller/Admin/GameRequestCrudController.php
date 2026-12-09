@@ -128,20 +128,19 @@ class GameRequestCrudController extends AbstractCrudController
         Request $request,
         AdminUrlGenerator $adminUrlGenerator
     ): Response {
-        $gameRequest = $this->validateAndTransition(
-            $context,
-            $request,
-            GameRequestStatus::APPROVED,
-            'success',
-            'La demande "%s" a été validée ! Complétez maintenant les informations du jeu.'
-        );
+        /** @var GameRequest $gameRequest */
+        $gameRequest = $context->getEntity()->getInstance();
 
-        if ($gameRequest === null) {
+        if (!$this->isCsrfTokenValid('game_request_action_' . $gameRequest->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('danger', 'Action non autorisée (jeton CSRF invalide).');
+
             return $this->redirect($adminUrlGenerator
                 ->setController(self::class)
                 ->setAction(Action::INDEX)
                 ->generateUrl());
         }
+
+        $this->addFlash('info', sprintf('Complétez et enregistrez le jeu pour valider la demande "%s".', $gameRequest->getTitle()));
 
         return $this->redirect($adminUrlGenerator
             ->setController(GameCrudController::class)

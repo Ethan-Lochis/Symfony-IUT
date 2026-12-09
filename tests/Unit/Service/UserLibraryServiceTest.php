@@ -55,8 +55,10 @@ final class UserLibraryServiceTest extends TestCase
         $existing = (new UserGame())->setUser($user)->setGame($game);
 
         $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects(self::once())
+            ->method('wrapInTransaction')
+            ->willReturnCallback(static fn (callable $callback): mixed => $callback($em));
         $em->expects(self::once())->method('remove')->with($existing);
-        $em->expects(self::once())->method('flush');
 
         $userGameRepo = $this->createMock(UserGameRepository::class);
         $userGameRepo->expects(self::once())

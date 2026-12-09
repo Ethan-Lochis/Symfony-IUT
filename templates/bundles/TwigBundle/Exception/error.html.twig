@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur ({{ status_code|default(500) }}) • Compltd{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/error404.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="error-page-wrapper">
+    <div class="error-card">
+        <div class="error-pill">
+            <span class="pill-dot"></span>
+            <span>Erreur {{ status_code|default(500) }}</span>
+        </div>
+
+        <div class="error-code">{{ status_code|default(500) }}</div>
+
+        <h1 class="error-title">Une erreur est survenue</h1>
+
+        <p class="error-description">
+            Un problème inattendu s'est produit lors du traitement de votre requête. Veuillez réessayer dans un instant.
+        </p>
+
+        <div class="error-actions">
+            <a href="{{ path('app_home') }}" class="btn-action btn-action-primary">
+                <span>Retour à l'accueil</span>
+            </a>
+            <a href="{{ path('app_game_index') }}" class="btn-action btn-action-secondary">
+                <span>Voir le catalogue</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

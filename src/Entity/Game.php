@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: GameRepository::class)]
 class Game
@@ -74,6 +75,34 @@ class Game
         $this->games = new ArrayCollection();
         $this->achievements = new ArrayCollection();
         $this->userGames = new ArrayCollection();
+    }
+
+    #[Assert\Callback]
+    public function validateDlcHierarchy(ExecutionContextInterface $context): void
+    {
+        if ($this->parentGame !== null) {
+            if ($this->parentGame === $this || ($this->id !== null && $this->parentGame->getId() === $this->id)) {
+                $context->buildViolation('Un jeu ne peut pas être son propre jeu de base.')
+                    ->atPath('parentGame')
+                    ->addViolation();
+            }
+
+            if ($this->parentGame->isDlc()) {
+                $context->buildViolation('Le jeu parent ne peut pas être lui-même un DLC.')
+                    ->atPath('parentGame')
+                    ->addViolation();
+            }
+
+            if (!$this->isDlc) {
+                $context->buildViolation('Un jeu de base ne peut pas avoir de jeu parent (cochez "Est un DLC ?").')
+                    ->atPath('parentGame')
+                    ->addViolation();
+            }
+        } elseif ($this->isDlc) {
+            $context->buildViolation('Un DLC doit être associé à un jeu de base.')
+                ->atPath('parentGame')
+                ->addViolation();
+        }
     }
 
     public function getId(): ?int

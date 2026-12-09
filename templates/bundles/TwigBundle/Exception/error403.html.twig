@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé (403) • Compltd{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/error404.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="error-page-wrapper">
+    <div class="error-card">
+        <div class="error-pill">
+            <span class="pill-dot"></span>
+            <span>Erreur 403</span>
+        </div>
+
+        <div class="error-code">403</div>
+
+        <h1 class="error-title">Accès refusé</h1>
+
+        <p class="error-description">
+            Vous n'avez pas les autorisations nécessaires pour accéder à cette ressource.
+        </p>
+
+        <div class="error-actions">
+            <a href="{{ path('app_home') }}" class="btn-action btn-action-primary">
+                <span>Retour à l'accueil</span>
+            </a>
+            <a href="{{ path('app_game_index') }}" class="btn-action btn-action-secondary">
+                <span>Voir le catalogue</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

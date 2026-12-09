@@ -27,7 +27,7 @@ final class GameController extends AbstractController
 
         $paginator = $gameRepository->findPaginated($page, $limit, $search);
         $totalItems = count($paginator);
-        $totalPages = (int) ceil($totalItems / $limit);
+        $totalPages = max(1, (int) ceil($totalItems / $limit));
         $hasMore = $page < $totalPages;
         $games = iterator_to_array($paginator);
 

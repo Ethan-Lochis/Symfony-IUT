@@ -46,9 +46,10 @@ final readonly class UserLibraryService
             );
         }
 
-        $this->userAchievementRepository->deleteForUserAndGame($user, $game);
-        $this->em->remove($existing);
-        $this->em->flush();
+        $this->em->wrapInTransaction(function () use ($user, $game, $existing): void {
+            $this->userAchievementRepository->deleteForUserAndGame($user, $game);
+            $this->em->remove($existing);
+        });
 
         return new ToggleGameResult(
             inLibrary: false,
