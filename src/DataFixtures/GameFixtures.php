@@ -7,14 +7,26 @@ use App\Entity\Game;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
-class AppFixtures extends Fixture
+class GameFixtures extends Fixture
 {
+    public const string REF_HOLLOW_KNIGHT = 'game-hollow-knight';
+    public const string REF_WITCHER_3 = 'game-witcher-3';
+    public const string REF_ELDEN_RING = 'game-elden-ring';
+    public const string REF_CELESTE = 'game-celeste';
+    public const string REF_CYBERPUNK = 'game-cyberpunk-2077';
+    public const string REF_HADES = 'game-hades';
+    public const string REF_PORTAL_2 = 'game-portal-2';
+    public const string REF_PHANTOM_LIBERTY = 'game-phantom-liberty';
+    public const string REF_BLOOD_AND_WINE = 'game-blood-and-wine';
+    public const string REF_NO_ACHIEVEMENTS = 'game-no-achievements';
+
     public function load(ObjectManager $manager): void
     {
         $now = new \DateTimeImmutable();
 
         $catalog = [
             [
+                'ref' => self::REF_HOLLOW_KNIGHT,
                 'title' => 'Hollow Knight',
                 'description' => "Forge ton propre chemin dans Hallownest ! Une aventure d'action épique à travers un vaste royaume en ruine peuplé d'insectes et de héros.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg',
@@ -36,6 +48,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_WITCHER_3,
                 'title' => 'The Witcher 3: Wild Hunt',
                 'description' => "Dans un monde fantastique déchiré par la guerre, incarnez Geralt de Riv, un chasseur de monstres légendaire à la recherche de l'enfant de la prophétie.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg',
@@ -75,6 +88,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_ELDEN_RING,
                 'title' => 'Elden Ring',
                 'description' => "Levez-vous, Sans-éclat, et puisse la grâce guider vos pas. Brandissez la puissance du Cercle d'Elden et devenez Seigneur de l'Entre-terre.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
@@ -114,6 +128,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_CELESTE,
                 'title' => 'Celeste',
                 'description' => "Aidez Madeline à survivre à ses démons intérieurs lors de son voyage au sommet du mont Celeste dans ce jeu de plates-formes ultra-exigeant façonné à la main.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg',
@@ -147,6 +162,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_CYBERPUNK,
                 'title' => 'Cyberpunk 2077',
                 'description' => "Cyberpunk 2077 est un RPG d'action-aventure en monde ouvert se déroulant dans la mégapole Night City, obsédée par le pouvoir, la séduction et les modifications corporelles.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg',
@@ -180,6 +196,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_HADES,
                 'title' => 'Hades',
                 'description' => "Défiez le dieu des morts dans ce rogue-like d'action nerveux tout en vous frayant un chemin hors des Enfers du monde souterrain grec.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg',
@@ -207,6 +224,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_PORTAL_2,
                 'title' => 'Portal 2',
                 'description' => "Résolvez des énigmes basées sur la physique spatiale à l'aide du générateur de portails dans les laboratoires abandonnés d'Aperture Science.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/620/header.jpg',
@@ -234,6 +252,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_PHANTOM_LIBERTY,
                 'title' => 'Cyberpunk 2077: Phantom Liberty',
                 'description' => "Phantom Liberty est une extension d'aventure et d'espionnage pour Cyberpunk 2077. Lorsque la navette de la présidente des Nouveaux États-Unis s'écrase dans le dangereux district de Dogtown, plongez au cœur d'un réseau d'espionnage et de trahisons politiques.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2138330/header.jpg',
@@ -262,6 +281,7 @@ class AppFixtures extends Fixture
                 ],
             ],
             [
+                'ref' => self::REF_BLOOD_AND_WINE,
                 'title' => 'The Witcher 3: Blood and Wine',
                 'description' => "Bienvenue à Toussaint, une contrée ensoleillée épargnée par la guerre où le vin coule à flots, mais où sévit une bête sanguinaire qui terrorise le duché.",
                 'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/378648/header.jpg',
@@ -289,19 +309,28 @@ class AppFixtures extends Fixture
                     ],
                 ],
             ],
+            [
+                'ref' => self::REF_NO_ACHIEVEMENTS,
+                'title' => 'Hollow Knight: Silksong',
+                'description' => "Incarnez Hornet, princesse protectrice d'Hallownest, et partez à l'aventure dans un tout nouveau royaume gouverné par la soie et le chant.",
+                'cover_url' => 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1030300/header.jpg',
+                'released_date' => new \DateTimeImmutable('2025-09-04'),
+                'is_dlc' => false,
+                'achievements' => [],
+            ],
         ];
 
         /** @var array<string, Game> $gamesByTitle */
         $gamesByTitle = [];
 
         foreach ($catalog as $item) {
-            $game = new Game();
-            $game->setTitle($item['title']);
-            $game->setDescription($item['description']);
-            $game->setCoverUrl($item['cover_url']);
-            $game->setReleasedDate($item['released_date']);
-            $game->setIsDlc($item['is_dlc']);
-            $game->setCreatedAt($now);
+            $game = (new Game())
+                ->setTitle($item['title'])
+                ->setDescription($item['description'])
+                ->setCoverUrl($item['cover_url'])
+                ->setReleasedDate($item['released_date'])
+                ->setIsDlc($item['is_dlc'])
+                ->setCreatedAt($now);
 
             if (!empty($item['parent_title']) && isset($gamesByTitle[$item['parent_title']])) {
                 $game->setParentGame($gamesByTitle[$item['parent_title']]);
@@ -309,17 +338,20 @@ class AppFixtures extends Fixture
 
             $manager->persist($game);
             $gamesByTitle[$item['title']] = $game;
+            $this->addReference($item['ref'], $game);
 
-            foreach ($item['achievements'] as $achData) {
-                $achievement = new Achievement();
-                $achievement->setTitle($achData['title']);
-                $achievement->setDescription($achData['description']);
-                $achievement->setIconUrl($achData['icon_url']);
-                $achievement->setIsSecret($achData['is_secret']);
-                $achievement->setCreatedAt($now);
-                $achievement->setGame($game);
+            foreach ($item['achievements'] as $index => $achData) {
+                $achievement = (new Achievement())
+                    ->setTitle($achData['title'])
+                    ->setDescription($achData['description'])
+                    ->setIconUrl($achData['icon_url'])
+                    ->setIsSecret($achData['is_secret'])
+                    ->setCreatedAt($now)
+                    ->setGame($game);
 
+                $game->addAchievement($achievement);
                 $manager->persist($achievement);
+                $this->addReference(sprintf('%s-ach-%d', $item['ref'], $index), $achievement);
             }
         }
 
