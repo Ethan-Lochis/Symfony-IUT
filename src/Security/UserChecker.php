@@ -11,7 +11,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 final class UserChecker implements UserCheckerInterface
 {
-    public const INACTIVATED_MESSAGE = 'Votre compte a été désactivé';
+    public const string INACTIVATED_MESSAGE = 'Votre compte a été désactivé';
 
     public function checkPreAuth(UserInterface $user): void
     {

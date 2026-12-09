@@ -14,7 +14,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class GameRequestVoter extends Voter
 {
-    public const DELETE = 'GAME_REQUEST_DELETE';
+    public const string DELETE = 'GAME_REQUEST_DELETE';
 
     protected function supports(string $attribute, mixed $subject): bool
     {

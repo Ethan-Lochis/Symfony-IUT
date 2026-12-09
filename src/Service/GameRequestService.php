@@ -12,14 +12,14 @@ use App\Repository\GameRequestVoteRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class GameRequestService
+final readonly class GameRequestService
 {
-    public const MAX_PENDING_REQUESTS = 3;
+    public const int MAX_PENDING_REQUESTS = 3;
 
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly GameRequestRepository $gameRequestRepository,
-        private readonly GameRequestVoteRepository $gameRequestVoteRepository,
+        private EntityManagerInterface $em,
+        private GameRequestRepository $gameRequestRepository,
+        private GameRequestVoteRepository $gameRequestVoteRepository,
     ) {
     }
 

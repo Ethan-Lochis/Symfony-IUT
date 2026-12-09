@@ -36,6 +36,7 @@ class GameRequestType extends AbstractType
             ->add('externalUrl', UrlType::class, [
                 'label' => 'Lien de référence (Steam, IGDB, site officiel - Optionnel)',
                 'required' => false,
+                'default_protocol' => 'https',
                 'attr' => [
                     'placeholder' => 'https://store.steampowered.com/app/...',
                     'class' => 'form-control-custom',

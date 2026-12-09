@@ -5,28 +5,22 @@ namespace App\EventSubscriber;
 use App\Entity\User;
 use App\Security\UserChecker;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-final class AccountStatusSubscriber implements EventSubscriberInterface
+final readonly class AccountStatusSubscriber
 {
     public function __construct(
-        private readonly Security $security,
-        private readonly UrlGeneratorInterface $urlGenerator,
+        private Security $security,
+        private UrlGeneratorInterface $urlGenerator,
     ) {
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            KernelEvents::REQUEST => ['onKernelRequest', 0],
-        ];
-    }
-
+    #[AsEventListener(event: KernelEvents::REQUEST, priority: 0)]
     public function onKernelRequest(RequestEvent $event): void
     {
         if (!$event->isMainRequest()) {

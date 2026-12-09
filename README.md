@@ -11,7 +11,7 @@ Application web permettant aux joueurs de centraliser leur bibliothèque de jeux
 - **Authentification & Profil** : inscription, connexion et gestion des rôles (`Utilisateur` et `Administrateur`).
 - **Bibliothèque personnelle** : consultation du catalogue global des jeux validés, ajout et retrait de jeux dans sa collection.
 - **Suivi des succès & Complétion** : fiche détaillée par jeu, validation des succès avec horodatage (`unlocked_at`) et barre de complétion dynamique.
-- **Contribution communautaire** : soumission de nouveaux jeux et de leurs succès avec suivi du statut (`En attente`, `Validé`, `Refusé`).
+- **Contribution communautaire** : soumission de propositions de nouveaux jeux (titre, description et lien de référence) soumises au vote avec suivi du statut (`En attente`, `Validé`, `Refusé`).
 - **Back-office & Modération** : espace d'administration (EasyAdmin) pour valider, modifier ou rejeter les propositions de la communauté.
 - **Recherche** : barre de recherche sur le titre des jeux du catalogue.
 
@@ -24,13 +24,12 @@ Pour plus de détails sur les spécifications et la base de données, voir [MVP-
    ```bash
    docker compose build --pull --no-cache
    ```
-3. Démarrer les conteneurs :
+3. Démarrer les conteneurs (les migrations Doctrine sont exécutées automatiquement au démarrage par `frankenphp/docker-entrypoint.sh`) :
    ```bash
    docker compose up --wait
    ```
-4. Exécuter les migrations Doctrine (et charger les fixtures si besoin) dans le conteneur `php` :
+4. *(Optionnel)* Charger les fixtures de démonstration dans le conteneur `php` :
    ```bash
-   docker compose exec php bin/console doctrine:migrations:migrate
    docker compose exec php bin/console doctrine:fixtures:load
    ```
 5. Ouvrir `https://localhost` dans votre navigateur (et accepter le certificat TLS auto-signé).
@@ -38,6 +37,8 @@ Pour plus de détails sur les spécifications et la base de données, voir [MVP-
    ```bash
    docker compose down --remove-orphans
    ```
+
+> **Production :** ne jamais réutiliser les valeurs de développement de `.env.dev` en production. Définir un `APP_SECRET` aléatoire propre au serveur ainsi que des identifiants MySQL et Mercure dédiés via les variables d'environnement de l'hôte (ou un fichier `.env.local` non versionné).
 
 ## Fixtures & Comptes de test
 
