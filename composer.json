@@ -20,7 +20,7 @@
         "symfony/framework-bundle": "8.1.*",
         "symfony/lock": "8.1.*",
         "symfony/rate-limiter": "8.1.*",
-        "symfony/runtime": "8.1.*",
+        "symfony/runtime": "8.2.*",
         "symfony/yaml": "8.1.*"
     },
     "config": {
